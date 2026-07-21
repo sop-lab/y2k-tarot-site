@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>有問題快問</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-bright:#39ff7a;
+    --pink:#ff4fd8;
+    --pink-deep:#ff2fb0;
+    --purple:#8b5cf6;
+    --purple-deep:#7017e0;
+    --cyan:#22d3ee;
+    --lime:#c6ff4d;
+    --yellow:#ffe14d;
+    --ink:#2a1a3d;
+    --ink-soft:#5c4d78;
+    --white:#ffffff;
+    --panel-line:#c9b8f5;
+    --shadow:0 14px 30px -12px rgba(0,0,0,0.25);
+    --radius:22px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:var(--bg-bright);
+    color:var(--ink);
+    font-family:'Noto Sans TC', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    position:relative;
+  }
+  .blob{ position:fixed; border-radius:50%; filter:blur(40px); opacity:.5; z-index:0; animation:float 9s ease-in-out infinite; pointer-events:none; }
+  .blob1{ width:220px; height:220px; background:var(--pink); top:-60px; left:-60px; }
+  .blob2{ width:260px; height:260px; background:var(--cyan); top:20%; right:-100px; animation-delay:-3s; }
+  .blob3{ width:200px; height:200px; background:var(--yellow); bottom:-60px; left:10%; animation-delay:-6s; }
+  @keyframes float{ 0%,100%{ transform:translateY(0) scale(1);} 50%{ transform:translateY(-24px) scale(1.06);} }
+
+  .wrap{ position:relative; z-index:1; max-width:640px; margin:0 auto; padding:28px 16px 80px; }
+
+  header.hero{ text-align:center; margin-bottom:22px; position:relative; }
+  .brand-badge{
+    display:inline-block; font-family:'Baloo 2', sans-serif; font-weight:700; font-size:12px;
+    letter-spacing:.14em; color:var(--purple-deep); background:var(--white);
+    border:2px solid var(--purple); padding:5px 14px; border-radius:20px; margin-bottom:12px;
+    box-shadow:0 4px 0 var(--purple);
+  }
+  h1{
+    font-family:'Baloo 2', 'Noto Sans TC', sans-serif; font-weight:800; font-size:clamp(26px,7vw,36px);
+    margin:0 0 8px; line-height:1.25;
+    color:var(--white);
+    text-shadow: 3px 3px 0 var(--purple-deep);
+  }
+  header.hero p{ color:#0a3d1f; font-size:15px; margin:0; font-weight:700; }
+
+  .panel{
+    background:var(--white);
+    border:2px solid var(--panel-line);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:var(--shadow);
+    position:relative;
+  }
+  .panel + .panel{ margin-top:20px; }
+
+  .faq-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px; }
+  .faq-label{ font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px; color:var(--ink-soft); margin-right:2px; }
+  .faq-chip{
+    font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px;
+    background:var(--yellow); color:var(--ink); border:2px solid var(--ink);
+    border-radius:14px; padding:6px 12px; cursor:pointer;
+  }
+  .faq-chip:active{ transform:translateY(2px); }
+  .faq-chip.chip-love{ background:var(--pink); color:#fff; }
+  .faq-chip.chip-career{ background:var(--cyan); color:#06313a; }
+
+  .post-head{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .avatar{
+    width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:19px; flex-shrink:0; box-shadow:inset 0 -3px 6px rgba(0,0,0,0.12);
+  }
+  .avatar.you{ background:var(--yellow); }
+  .avatar.oracle{ background:var(--purple); }
+  .handle{ font-weight:700; font-size:14.5px; }
+  .oracle-tag{
+    font-family:'Baloo 2',sans-serif; font-size:10.5px; font-weight:700; color:var(--purple-deep);
+    background:#f1e8ff; border:1px solid var(--purple); border-radius:10px; padding:1px 8px; margin-left:2px;
+  }
+  .post-meta-text{ color:var(--ink-soft); font-size:12.5px; }
+
+  textarea{
+    width:100%; min-height:88px; resize:vertical;
+    background:#faf6ff; border:2px solid var(--panel-line); border-radius:16px;
+    color:var(--ink); font-family:'Noto Sans TC', sans-serif; font-size:16px; line-height:1.55;
+    padding:13px 15px;
+  }
+  textarea:focus{ outline:none; border-color:var(--purple); box-shadow:0 0 0 4px rgba(139,92,246,0.15); }
+  textarea::placeholder{ color:#b3a4d1; }
+  textarea:disabled{ opacity:.45; }
+
+  .hint-row{ display:flex; justify-content:space-between; align-items:center; margin-top:6px; min-height:18px;}
+  .error-msg{ color:var(--pink-deep); font-size:13px; font-weight:700; }
+  .char-count{ color:var(--ink-soft); font-size:12.5px; }
+
+  button.primary{
+    margin-top:14px; width:100%;
+    background:var(--pink-deep);
+    color:#fff; border:none; border-radius:16px;
+    font-family:'Baloo 2', sans-serif; font-weight:700; letter-spacing:.02em; font-size:16.5px;
+    padding:14px 18px; cursor:pointer;
+    box-shadow:0 6px 0 var(--purple-deep);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  button.primary:active{ transform:translateY(4px); box-shadow:0 2px 0 var(--purple-deep); }
+  button.primary:disabled{ opacity:.4; cursor:not-allowed; box-shadow:none; transform:none; }
+
+  button.ghost{
+    background:#fff; border:2px solid var(--purple); color:var(--purple-deep);
+    font-family:'Baloo 2', sans-serif; font-weight:700; letter-spacing:.02em; font-size:13.5px;
+    padding:9px 16px; border-radius:14px; cursor:pointer;
+  }
+  button.ghost:active{ transform:translateY(2px); }
+
+  button.tiny-ghost{
+    background:#fff; border:1.5px solid var(--purple); color:var(--purple-deep);
+    font-family:'Baloo 2', sans-serif; font-weight:700; font-size:12px;
+    padding:5px 12px; border-radius:12px; cursor:pointer;
+  }
+  button.tiny-ghost:active{ transform:translateY(2px); }
+
+  .counter-row{ display:flex; justify-content:space-between; align-items:center; margin-top:14px; }
+  .counter-dots{ display:flex; gap:6px; }
+  .dot{ width:11px; height:11px; border-radius:50%; background:#eee1ff; border:1.5px solid var(--panel-line); }
+  .dot.used{ background:var(--purple); border-color:var(--purple-deep); }
+
+  .lock-message{
+    text-align:center; color:var(--pink-deep); font-family:'Noto Sans TC',sans-serif; font-weight:700; font-size:14px;
+    line-height:1.8; padding:14px 4px 2px;
+  }
+
+  .shuffle-box{ display:flex; flex-direction:column; align-items:center; gap:14px; padding:30px 0; }
+  .shuffle-deck{ font-size:44px; animation:spin-wiggle 1s ease-in-out infinite; }
+  @keyframes spin-wiggle{ 0%,100%{ transform:rotate(-8deg) scale(1);} 50%{ transform:rotate(8deg) scale(1.1);} }
+  .shuffle-text{ font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--purple-deep); font-size:14px; text-align:center;}
+
+  .user-question-bubble{
+    background:#fdf0f9;
+    border:2px solid var(--panel-line); border-radius:16px 16px 16px 4px;
+    padding:12px 15px; font-size:15.5px; line-height:1.6; font-weight:500;
+    margin-bottom:16px;
+  }
+
+  .reply-thread{ border-left:3px dashed var(--panel-line); padding-left:14px; margin-left:5px; }
+
+  .pick-instructions{ text-align:center; margin-bottom:6px; }
+  .pick-instructions .badge{
+    display:inline-block; font-family:'Baloo 2',sans-serif; font-size:12.5px; font-weight:700;
+    color:#fff; background:var(--purple); padding:6px 14px; border-radius:20px; margin-bottom:8px;
+  }
+  .pick-instructions h2{ font-family:'Baloo 2',sans-serif; font-size:18px; margin:0 0 4px; color:var(--ink); }
+  .pick-instructions p{ color:var(--ink-soft); font-size:13.5px; margin:0 0 4px; }
+  .pick-progress{ font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13.5px; color:var(--purple-deep); text-align:center; margin:6px 0 10px; }
+
+  .fan-scroll{ overflow-x:auto; overflow-y:hidden; padding:26px 4px 34px; margin:0 -4px; -webkit-overflow-scrolling:touch; }
+  .fan-rows{ display:flex; flex-direction:column; gap:16px; min-width:max-content; }
+  .fan-track{ display:flex; align-items:flex-end; justify-content:center; min-width:max-content; padding:0 30px; }
+  .fan-card{
+    width:38px; height:64px; margin-left:-13px; flex:0 0 auto;
+    border-radius:7px; border:2px solid var(--purple); background:var(--purple);
+    box-shadow:0 2px 5px rgba(0,0,0,0.18); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff;
+    transition:transform .3s ease, opacity .3s ease;
+    transform-origin:bottom center;
+    position:relative;
+    will-change:transform;
+  }
+  .fan-card:first-child{ margin-left:0; }
+  .fan-card:hover{ transform:translateY(-12px) scale(1.1) !important; z-index:5; }
+  .fan-card.chosen{ opacity:0; transform:translateY(-80px) scale(0.4) !important; pointer-events:none; }
+
+  .pick-slots{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:6px; }
+  .pick-slot{
+    width:42px; height:64px; border-radius:8px; border:2px dashed var(--panel-line);
+    display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--ink-soft);
+    font-family:'Baloo 2',sans-serif; font-weight:700; text-align:center; padding:2px;
+    transition:transform .25s ease, background .25s ease;
+  }
+  .pick-slot.filled{ border-style:solid; border-color:var(--purple); background:var(--purple); color:#fff; transform:scale(1.12); }
+
+  .reshuffle-row{ text-align:center; margin-top:8px; }
+
+  .spread-meta{ text-align:center; margin-bottom:18px; }
+  .spread-meta .badge{
+    display:inline-block; font-family:'Baloo 2',sans-serif; font-size:12.5px; font-weight:700; letter-spacing:.02em;
+    color:#fff; background:var(--purple); padding:6px 14px; border-radius:20px; margin-bottom:8px;
+  }
+  .spread-meta h2{ font-family:'Baloo 2',sans-serif; font-size:19px; margin:0 0 4px; color:var(--ink); }
+  .spread-meta p{ color:var(--ink-soft); font-size:14px; margin:0; }
+
+  .cards-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(148px, 1fr)); gap:16px; }
+  .cards-grid.count-1{ grid-template-columns:minmax(200px, 260px); justify-content:center; }
+
+  .tarot-slot{ perspective:1400px; }
+  .slot-index{ text-align:center; font-family:'Baloo 2',sans-serif; font-size:11.5px; font-weight:700; color:var(--purple-deep); margin-bottom:6px; }
+  .tarot-card{ position:relative; width:100%; aspect-ratio:3/5; min-height:280px; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.2,.8,.2,1); }
+  .tarot-card.flipped{ transform:rotateY(180deg); }
+  .tarot-card:not(.flipped):hover{ transform:scale(1.05) rotate(-2deg); }
+  .tarot-card.flipped:hover{ transform:rotateY(180deg) scale(1.05) rotate(2deg); }
+  .card-face{ position:absolute; inset:0; border-radius:16px; backface-visibility:hidden; border:2.5px solid var(--purple); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 8px 18px -8px rgba(0,0,0,0.3); background:#fff; }
+  .card-back{ background:var(--purple); display:flex; align-items:center; justify-content:center; }
+  .card-back .back-emoji{ font-size:46px; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+  .card-back .back-sparkle{ position:absolute; font-size:14px; opacity:.85; }
+  .card-front{ transform:rotateY(180deg); }
+  .card-position{
+    font-family:'Baloo 2',sans-serif; font-size:10.5px; font-weight:700; letter-spacing:.04em;
+    color:#fff; background:var(--purple); text-align:center; padding:3px 4px;
+  }
+  .card-img-wrap{ position:relative; flex:0 0 60%; overflow:hidden; background:#f1e9ff; animation:img-pulse 1.3s ease-in-out infinite; }
+  .card-img-wrap.img-ready{ animation:none; }
+  @keyframes img-pulse{ 0%,100%{ background-color:#f1e9ff; } 50%{ background-color:#e2d0ff; } }
+  .card-img-fallback{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--purple-deep); font-family:'Baloo 2',sans-serif; font-weight:700; font-size:11px; text-align:center; padding:6px; }
+  .card-img-fallback .fb-emoji{ font-size:26px; }
+  .card-img{ width:100%; height:100%; object-fit:cover; object-position:top center; display:block; transition:transform .3s; }
+  .card-img.reversed{ transform:rotate(180deg); }
+  .card-front-body{ flex:1 1 auto; padding:8px 9px 10px; text-align:center; overflow-y:auto; }
+  .card-name{ font-family:'Baloo 2',sans-serif; font-size:12.5px; font-weight:700; margin:2px 0 5px; line-height:1.3; color:var(--ink); }
+  .card-tag{ font-size:10.5px; font-weight:700; padding:2px 9px; border-radius:10px; margin-bottom:5px; display:inline-block; font-family:'Baloo 2',sans-serif; }
+  .card-tag.up{ background:#eafff0; color:#16a34a; border:1.5px solid #16a34a; }
+  .card-tag.rev{ background:#fff0f4; color:var(--pink-deep); border:1.5px solid var(--pink-deep); }
+  .card-meaning{ font-size:11.5px; line-height:1.5; color:var(--ink-soft); }
+
+  .card-detail-list{ margin-top:20px; display:flex; flex-direction:column; gap:14px; }
+  .card-detail-item{ background:#faf6ff; border:2px solid var(--panel-line); border-radius:14px; padding:14px 16px; }
+  .card-detail-header{ font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14px; margin-bottom:9px; color:var(--ink); }
+  .card-detail-item p{ margin:0 0 9px; font-size:13.5px; line-height:1.75; color:var(--ink); }
+  .card-detail-item p:last-child{ margin-bottom:0; }
+  .card-detail-label{ font-weight:700; color:var(--purple-deep); }
+
+  .advice-box{
+    margin-top:18px; background:#f3ecff;
+    border:2px solid var(--panel-line); border-radius:16px 16px 16px 4px; padding:16px 17px;
+  }
+  .advice-box h3{ font-family:'Baloo 2',sans-serif; font-size:13.5px; color:var(--purple-deep); margin:0 0 8px; }
+  .advice-box p{ margin:0 0 11px; line-height:1.8; font-size:14.5px; }
+  .advice-box p:last-child{ margin-bottom:0; }
+  .hl-card{ color:var(--purple-deep); font-weight:700; }
+  .hl-pos{ color:#0a8f4a; font-weight:700; }
+  .hl-up{ color:#16a34a; font-weight:700; }
+  .hl-rev{ color:var(--pink-deep); font-weight:700; }
+  .story-arc{
+    background:#fff6d9; border-left:4px solid var(--yellow); border-radius:0 10px 10px 0;
+    padding:11px 14px !important; font-size:14px !important; color:#5a4300;
+  }
+  .story-arc strong{ color:#a8720a; }
+  .advice-final-note{ color:var(--ink-soft); font-size:13px !important; font-style:italic; }
+
+  .cat-meme-box{ margin-top:16px; text-align:center; }
+  .cat-meme-inner{ display:inline-block; position:relative; border-radius:14px; overflow:hidden; border:3px solid var(--ink); max-width:220px; background:#000; }
+  .cat-meme-img{ width:100%; display:block; max-height:220px; object-fit:cover; }
+  .cat-meme-caption{
+    position:absolute; bottom:0; left:0; right:0; color:#fff;
+    font-family:'Baloo 2',sans-serif; font-weight:800; font-size:13px; padding:6px 8px 8px;
+    text-shadow:-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+    background:rgba(0,0,0,0.28);
+  }
+
+  .post-actions{ display:flex; align-items:center; gap:18px; margin-top:12px; padding-top:10px; }
+  .action-btn{ background:none; border:none; cursor:pointer; font-size:14px; color:var(--ink-soft); display:flex; align-items:center; gap:5px; font-family:'Noto Sans TC',sans-serif; font-weight:500; padding:4px; }
+  .action-btn .icon{ font-size:17px; transition:transform .2s; }
+  .action-btn.liked .icon{ transform:scale(1.3); }
+  .action-btn.liked{ color:var(--pink-deep); font-weight:700; }
+  .sparkle-pop{ position:absolute; pointer-events:none; font-size:14px; animation:pop-up .7s ease-out forwards; }
+  @keyframes pop-up{ 0%{ opacity:1; transform:translateY(0) scale(0.6);} 100%{ opacity:0; transform:translateY(-30px) scale(1.3);} }
+
+  .disclaimer{ text-align:center; color:#0a3d1f; font-size:12px; margin-top:30px; line-height:1.7; font-weight:600; }
+  .hidden{ display:none !important; }
+  @media (max-width:480px){ .wrap{ padding:20px 12px 60px; } .panel{ padding:16px; } }
+</style>
+</head>
+<body>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="brand-badge">Y2K ORACLE ✨</div>
+    <h1>塔羅之神，我有問題</h1>
+    <p>有事沒事都可以來問一下，塔羅小精靈24小時線上待命～</p>
+  </header>
+
+  <div class="panel" id="compose-panel">
+    <div class="faq-row">
+      <span class="faq-label">常見問題：</span>
+      <button type="button" class="faq-chip" data-question="今日運勢如何？">🔮 今日運勢</button>
+      <button type="button" class="faq-chip chip-love" data-question="我最近的感情運勢如何？">💕 感情運勢</button>
+      <button type="button" class="faq-chip chip-career" data-question="我最近的工作運勢如何？">💼 工作運勢</button>
+    </div>
+    <div class="post-head">
+      <div class="avatar you">🫧</div>
+      <div>
+        <span class="handle">你</span>
+        <span class="oracle-tag">發問中</span>
+        <div class="post-meta-text">正在打字...</div>
+      </div>
+    </div>
+    <textarea id="question-input" placeholder="說吧，你想問什麼？我在聽 👀 例如：我跟他還有機會嗎？"></textarea>
+    <div class="hint-row">
+      <span class="error-msg hidden" id="error-msg">誒等等，問題還沒打欸，是要塔羅牌自己猜喔？😭</span>
+      <span class="char-count" id="char-count"></span>
+    </div>
+    <button class="primary" id="draw-btn">抽起來 🔮✨</button>
+    <div class="counter-row">
+      <div class="counter-dots" id="counter-dots"></div>
+      <span class="char-count" id="counter-text">今日占卜次數：0 / 5</span>
+    </div>
+    <div class="lock-message hidden" id="lock-message">
+      好了啦，今天已經問了 5 次，天機都要洩光了啦 🤐<br>讓子彈飛一下，明天再來吧！
+    </div>
+    <div id="reset-row" class="hidden" style="text-align:center; margin-top:12px;">
+      <button class="ghost" id="reset-session-btn">洗把臉，開新的一輪 🔄</button>
+    </div>
+  </div>
+
+  <div id="reading-log"></div>
+
+  <p class="disclaimer">本站純屬娛樂用途，牌義參考就好，人生的選擇還是掌握在你手上啦 🫶</p>
+</div>
+
+<script>
+(function(){
+  /* ---------- 塔羅資料建構（含偉特塔羅圖檔＋豐富牌義＋依情境的專屬解讀） ---------- */
+  const majorArcana = [
+    {n:0, name:'愚者 The Fool', img:'RWS_Tarot_00_Fool.jpg',
+      up:'帶著初生之犢的勇氣展開全新旅程，保持天真與好奇，願意放手一搏、擁抱未知的冒險',
+      rev:'行動前欠缺思考、粗心冒進，容易因一時衝動而做出不成熟的選擇',
+      loveUp:'在感情裡，這代表一段全新戀情或關係即將展開，你們之間帶著新鮮的悸動與好奇心，適合放下過去的包袱，用開放坦然的心態去認識對方，享受這份剛萌芽的悸動與不確定感，不需要急著定義關係。',
+      loveRev:'感情上容易因為衝動或缺乏規劃而做出不成熟的決定，例如太快投入或忽略對方感受，這張牌提醒你先想清楚自己真正想要的是什麼，別讓一時的新鮮感牽著走，多給彼此一點時間磨合。',
+      careerUp:'工作或財務上代表一個嶄新的機會或計畫正等著你去嘗試，適合主動爭取新職位、新專案或新的投資方向，帶著初生之犢的勇氣跨出第一步，過程中的學習比結果更重要，別怕犯錯。',
+      careerRev:'職場或金錢上容易因為準備不足就貿然行動，導致計畫執行得有點混亂，或做出衝動的財務決定，這張牌提醒你先評估風險、做好功課，再決定是否要跨出這一步，避免因小失大。'},
+    {n:1, name:'魔術師 The Magician', img:'RWS_Tarot_01_Magician.jpg',
+      up:'手上的資源與能力都已到位，憑意志力與專注就能把想法化為現實、展現真本事',
+      rev:'空有天賦卻沒有好好運用，或用話術與心機操弄局面，反而模糊了真正的目標',
+      loveUp:'感情裡你已經具備吸引對方、經營關係的能力與資源，這是主動出擊、展現真實自己的好時機，勇敢表達心意、規劃約會或告白，都很有機會得到正面回應，關鍵在於專注和真誠。',
+      loveRev:'感情中可能有一方在耍心機、用話術包裝真實意圖，或是空有魅力卻沒有真心投入，這張牌提醒你檢視這段關係是否建立在真誠之上，避免被表面的甜言蜜語迷惑，也別讓自己變成操弄的一方。',
+      careerUp:'職場上你手上的技能、資源與人脈都已經到位，是展現專業實力、主動提案或談判加薪的絕佳時機，只要專注目標、有計畫地執行，很容易把想法化為實際成果，甚至讓上司或客戶眼睛一亮。',
+      careerRev:'工作或財務上可能有人耍手段、資訊不透明，或你自己空有能力卻沒有妥善運用，計畫執行得虎頭蛇尾，這張牌提醒你重新聚焦目標，並確認合作對象是否值得信任，避免被誤導。'},
+    {n:2, name:'女祭司 The High Priestess', img:'RWS_Tarot_02_High_Priestess.jpg',
+      up:'答案還沒攤在陽光下，這時候該相信直覺、傾聽內在的聲音，靜靜等待時機成熟',
+      rev:'壓抑了自己的直覺，或有些事被刻意隱瞞，導致認知上的混亂與矛盾',
+      loveUp:'感情上這段關係還有很多沒說出口的部分，適合傾聽直覺與內心的聲音，不需要急著把話說開或逼對方表態，有些事情靜觀其變、慢慢觀察，反而能看得更清楚，答案自然會浮現。',
+      loveRev:'你可能一直壓抑自己對這段感情真正的感受，或是對方有事情刻意隱瞞你，導致關係中充滿猜疑與困惑，這張牌提醒你正視內心真實的想法，也要留意對方言行不一致的地方。',
+      careerUp:'工作上目前還不是全力衝刺的時機，比較適合先觀察局勢、累積內部資訊，運用直覺去判斷哪個方向值得投入，耐心等待時機成熟，比急著搶第一步更容易做出正確的決策。',
+      careerRev:'職場上可能有些內部消息被刻意隱瞞，或你忽略了自己的直覺判斷，導致誤判局勢，這張牌提醒你多留意細節、不要只聽片面之詞，同時也別再壓抑自己對現況真正的看法。'},
+    {n:3, name:'皇后 The Empress', img:'RWS_Tarot_03_Empress.jpg',
+      up:'豐盛、滋養、創造力全開的階段，像大地之母一樣讓身邊的人事物自然茁壯',
+      rev:'過度付出讓自己失衡，或是缺乏安全感、停滯不前，創造的能量卡住了',
+      loveUp:'感情裡充滿豐盛與滋養的能量，兩人關係可能進入穩定成長、彼此滋養扶持的階段，適合單身者展現自己溫暖迷人的一面，很有機會吸引到願意用心經營關係的對象靠近。',
+      loveRev:'你可能在關係裡付出太多、忽略了自己的需求，或是因為缺乏安全感而顯得過度依賴、控制欲強，這張牌提醒你先照顧好自己，健康的愛應該是滋養彼此，而不是單方面消耗。',
+      careerUp:'工作或財務上正處在豐收、穩定成長的階段，適合發展創意企劃或需要耐心培養的長期項目，收入與資源也有機會自然而然地增加，你的用心付出正在開花結果。',
+      careerRev:'職場上可能因為過度付出卻得不到相對回報而感到疲乏，或是財務規劃缺乏效率、資源運用停滯，這張牌提醒你重新檢視自己的付出是否值得，也別忘了適度為自己爭取應得的權益。'},
+    {n:4, name:'皇帝 The Emperor', img:'RWS_Tarot_04_Emperor.jpg',
+      up:'用穩固的架構、紀律與權威把局面掌控好，適合訂規則、做長期規劃',
+      rev:'掌控欲過了頭變成霸道固執，或缺乏紀律讓原本的秩序漸漸失控',
+      loveUp:'感情中你或對方展現出穩定可靠、願意扛起責任的一面，適合認真討論未來規劃，例如同居、結婚等長期承諾，這段關係正朝著更穩固、更有架構的方向前進。',
+      loveRev:'感情裡可能有一方掌控欲過強、態度強勢固執，讓另一方感到壓迫喘不過氣，這張牌提醒你檢視這段關係是否失去了平等與彈性，健康的關係需要雙方都能自在表達意見。',
+      careerUp:'工作上適合展現領導力、建立制度與長期規劃，這是掌控全局、訂定明確目標的好時機，只要保持紀律與專注，很容易在組織中建立起穩固的權威與信任感。',
+      careerRev:'職場上可能因為過度掌控、不願放權而讓團隊士氣低落，或是自己因缺乏紀律而讓計畫失控，這張牌提醒你重新檢視管理方式，適度授權、保持彈性才能長久。'},
+    {n:5, name:'教皇 The Hierophant', img:'RWS_Tarot_05_Hierophant.jpg',
+      up:'依循傳統智慧、既定規範與群體共識前進，這是穩紮穩打的路線',
+      rev:'開始質疑既有規則，想走一條不循規蹈矩、更適合自己的路',
+      loveUp:'感情裡適合依循傳統的交往步驟，例如見雙方家長、討論價值觀是否契合，這段關係建立在穩固的共同信念之上，也可能會得到長輩或身邊朋友的祝福與支持。',
+      loveRev:'你可能開始質疑這段關係裡既定的相處模式或社會眼光，想走一條更適合自己的路，這張牌提醒你誠實面對內心真正想要的關係型態，不必勉強套用別人的框架。',
+      careerUp:'工作上適合依循既有的制度、規範與前輩的經驗來行事，穩紮穩打地累積專業資歷，這是建立長期信譽、獲得團隊信任的好方法，別急著標新立異。',
+      careerRev:'職場上你可能開始不認同公司既有的規則或傳統做法，渴望走一條更創新、更有彈性的路，這張牌提醒你可以適度挑戰現狀，但也要衡量時機是否成熟。'},
+    {n:6, name:'戀人 The Lovers', img:'RWS_Tarot_06_Lovers.jpg',
+      up:'重要的抉擇時刻，需要真誠溝通、找到彼此的平衡與連結',
+      rev:'關係失衡、選擇錯誤或優柔寡斷，價值觀出現明顯的落差',
+      loveUp:'這是感情裡最直接對應的一張牌，代表你正面臨重要的感情抉擇，或是與對方之間有著深刻的心靈連結與價值觀契合，適合真誠溝通、確認彼此對關係的期待與方向。',
+      loveRev:'感情中可能出現價值觀落差、溝通失衡的狀況，或是你正猶豫在兩個選擇之間難以決定，這張牌提醒你誠實面對自己內心真正的渴望，避免因優柔寡斷而讓關係停滯不前。',
+      careerUp:'工作上你可能面臨重要的合作或選擇機會，例如換工作、選擇合夥人，適合依循自己真正認同的價值觀來做決定，找到與你理念契合的夥伴會讓事情事半功倍。',
+      careerRev:'職場上可能因為選錯合作對象或做出與自己價值觀衝突的決定而感到內耗，這張牌提醒你重新檢視這份工作或這段合作關係是否真的適合你，別為了短期利益犧牲長期方向。'},
+    {n:7, name:'戰車 The Chariot', img:'RWS_Tarot_07_Chariot.jpg',
+      up:'憑著堅定意志與自律一路向前衝，掌控節奏就能拿下成功',
+      rev:'方向感不明、內在拉扯衝突，力量分散導致有勁使不上',
+      loveUp:'感情裡你正憑著堅定的意志力主動追求想要的關係，只要保持自律與專注，很有機會突破現有的僵局，把喜歡的人追到手，或讓停滯的關係重新前進。',
+      loveRev:'感情中你可能感到方向混亂、內心充滿矛盾，不確定這段關係到底該往哪走，力氣用錯地方反而讓關係更緊張，這張牌提醒你先釐清目標，再決定下一步行動。',
+      careerUp:'工作上這是全力衝刺、掌握主導權的好時機，憑著紀律與意志力朝目標前進，很容易在競爭激烈的環境中脫穎而出，達成原本設定的業績或專案目標。',
+      careerRev:'職場上你可能感覺使不上力，計畫執行得七零八落，或是內部意見不合導致方向失控，這張牌提醒你先整合資源、釐清優先順序，別讓精力持續內耗。'},
+    {n:8, name:'力量 Strength', img:'RWS_Tarot_08_Strength.jpg',
+      up:'用溫柔而堅定的內在力量去馴服恐懼，帶著勇氣與同理心面對挑戰',
+      rev:'自我懷疑、信心不足，遇到壓力時容易顯得軟弱或反而硬撐逞強',
+      loveUp:'感情裡你用溫柔而堅定的態度去面對關係中的挑戰，即使遇到摩擦也能保持耐心與包容，這份內在的力量會讓對方感受到安全感，也讓關係更加穩固。',
+      loveRev:'你可能在感情裡對自己缺乏信心，容易因為害怕受傷而選擇壓抑或逃避，或是用強硬的態度掩飾內心的不安，這張牌提醒你先學會溫柔對待自己，才能真正安心去愛。',
+      careerUp:'工作上你展現出勇氣與韌性，即使面對困難的專案或棘手的同事，也能保持冷靜、用同理心化解衝突，這份穩定的內在力量會讓你逐漸贏得團隊的信任與尊重。',
+      careerRev:'職場上你可能因為信心不足而不敢表達意見，或是遇到壓力就用強硬的態度硬撐，這張牌提醒你先正視自己的不安全感，適度求助並不代表軟弱，反而是成熟的表現。'},
+    {n:9, name:'隱者 The Hermit', img:'RWS_Tarot_09_Hermit.jpg',
+      up:'適合往內探索、獨處沉澱，答案其實藏在安靜的自我省思裡',
+      rev:'過度孤立、把自己關起來，是時候重新和外界連結了',
+      loveUp:'感情裡目前適合把重心放回自己身上，透過獨處與自我反思釐清自己真正想要的關係型態，單身者不用急著找對象，答案往往藏在安靜的自我對話裡。',
+      loveRev:'你可能在感情裡把自己過度孤立起來，不願讓對方走進你的內心，或是逃避面對關係中該處理的問題，這張牌提醒你適度打開心房，重新和對方建立連結。',
+      careerUp:'工作上適合暫時退到幕後，專注鑽研專業、累積實力，不需要急著搶鋒頭，這段沉潛期累積的能力，會在未來成為你最有力的競爭優勢。',
+      careerRev:'職場上你可能把自己封閉起來、不願與同事交流合作，或是逃避該面對的職涯規劃問題，這張牌提醒你是時候重新和團隊或業界建立連結，別讓自己愈來愈孤立。'},
+    {n:10, name:'命運之輪 Wheel of Fortune', img:'RWS_Tarot_10_Wheel_of_Fortune.jpg',
+      up:'一個轉變的循環正在啟動，順勢而為、把握機運，運氣站在你這邊',
+      rev:'感覺運勢卡住、事情一直被延誤，或太執著想控制結果反而使不上力',
+      loveUp:'感情裡一個轉變的契機正在發生，可能是意外的邂逅、關係出現轉折，或是停滯已久的感情終於出現進展，順勢而為、把握這波機運，會有意想不到的好結果。',
+      loveRev:'感情中你可能感覺運勢卡住、進展一直被延誤，或是太執著想控制結果反而使不上力，這張牌提醒你放寬心，感情的節奏本來就有起有落，別強求一定要立刻有答案。',
+      careerUp:'工作或財務上正處在一個轉變的循環點，可能是升遷機會、意外的合作邀約或投資機運出現，這是順勢而為、把握機會的好時機，運氣正站在你這邊。',
+      careerRev:'職場或財務上你可能感覺進展被延誤、計畫一直卡關，或是太想掌控每個細節反而綁手綁腳，這張牌提醒你放下過度的控制欲，順著局勢調整步伐反而更有利。'},
+    {n:11, name:'正義 Justice', img:'RWS_Tarot_11_Justice.jpg',
+      up:'誠實面對因果，公平的判斷與責任會帶來清晰的結果',
+      rev:'有失公允、逃避該負的責任，或者被不誠實地對待',
+      loveUp:'感情裡誠實面對彼此才是長久之道，這張牌代表因果分明、公平對待，如果你們一直坦誠溝通、彼此尊重，這段關係會建立在穩固而值得信任的基礎上。',
+      loveRev:'感情中可能有一方沒有公平對待另一方，或是有不誠實、逃避責任的狀況發生，這張牌提醒你重新檢視這段關係是否對等，該說清楚的事別再拖延。',
+      careerUp:'工作上你的努力與付出會得到公平的回報，這是簽約、談判或處理法律財務事務的好時機，只要保持誠信、按規則行事，結果通常會對你有利。',
+      careerRev:'職場上你可能遇到不公平的對待，或是自己在某件事上沒有誠實面對責任，這張牌提醒你正視問題、爭取應有的公平，同時也要為自己的決定負起責任。'},
+    {n:12, name:'吊人 The Hanged Man', img:'RWS_Tarot_12_Hanged_Man.jpg',
+      up:'換個角度看事情，暫停、放下執著，犧牲一點眼前的利益反而帶來新視野',
+      rev:'停滯不前、逃避該做的犧牲，陷入原地打轉、拖延不決',
+      loveUp:'感情裡適合換個角度看待目前的處境，暫時停下腳步、放下一定要有結果的執著，有時候願意為對方犧牲一點，或是耐心等待，反而能看見關係新的可能性。',
+      loveRev:'你可能在感情裡陷入停滯不前的狀態，明明該做決定卻一直拖延逃避，這張牌提醒你不能一直原地打轉，該面對的犧牲或改變，遲早都要處理。',
+      careerUp:'工作上這是一個適合暫停、換位思考的階段，也許需要放下眼前的利益去成就更長遠的目標，看似停滯，其實是在累積不同的視野與經驗。',
+      careerRev:'職場上你可能因為害怕改變或不願做出取捨而一直拖延重要的決定，導致計畫卡在原地，這張牌提醒你該犧牲的就要犧牲，拖得越久只會越被動。'},
+    {n:13, name:'死神 Death', img:'RWS_Tarot_13_Death.jpg',
+      up:'一個階段正式劃下句點，放手讓舊的過去，才能替新的開始騰出空間',
+      rev:'抗拒必要的結束、重複同樣的消極模式，導致停滯甚至逐漸腐朽',
+      loveUp:'感情裡一個階段正式劃下句點，可能是舊有的相處模式需要結束，才能讓關係迎向新的開始，這不一定代表分手，也可能是關係進入全新階段的轉捩點。',
+      loveRev:'你可能還在抗拒感情裡必要的結束，或是重複著同樣讓彼此消耗的相處模式，這張牌提醒你，放不下反而會讓關係停滯甚至逐漸腐朽，該放手時要放手。',
+      careerUp:'工作上一個舊的階段、職位或合作關係即將結束，這其實是為新的機會騰出空間，不用太抗拒改變，結束往往是通往下一個更好階段的必經之路。',
+      careerRev:'職場上你可能一直抗拒該有的轉職或轉型，重複著讓自己停滯的工作模式，這張牌提醒你，越晚做出改變，之後要付出的代價可能越大。'},
+    {n:14, name:'節制 Temperance', img:'RWS_Tarot_14_Temperance.jpg',
+      up:'耐心地調和看似對立的兩端，找到平衡、和諧與內心的安寧',
+      rev:'步調失衡、過度極端，缺乏耐性讓事情變得倉促混亂',
+      loveUp:'感情裡需要耐心調和彼此的差異，找到雙方都舒服的相處步調，這段關係適合慢慢培養、細水長流，不需要急著證明什麼，穩定和諧才是長久的關鍵。',
+      loveRev:'感情中可能因為步調失衡、其中一方太過強勢或太過退讓而顯得不協調，這張牌提醒你重新找回平衡點，別讓不耐煩或極端的情緒破壞了原本的和諧。',
+      careerUp:'工作上適合採取穩健、循序漸進的做法，把不同的資源與意見調和成一致的方向，這種耐心與協調能力，會讓你在團隊合作中扮演關鍵的角色。',
+      careerRev:'職場上你可能因為步調失衡、資源分配不當而讓計畫變得混亂，或是太急躁而忽略了細節，這張牌提醒你放慢腳步，重新找回工作與生活的平衡。'},
+    {n:15, name:'惡魔 The Devil', img:'RWS_Tarot_15_Devil.jpg',
+      up:'被慾望、恐懼或某種依賴綁住，先看清楚是什麼在限制自己',
+      rev:'開始掙脫束縛，重新拿回屬於自己的自主權與自由',
+      loveUp:'感情裡你可能被某種不健康的依附關係、控制欲或慾望綁住，例如放不下一段對彼此都有害的關係，這張牌提醒你先看清楚是什麼在限制你們的自由。',
+      loveRev:'你正開始意識到自己被困在不健康的關係模式裡，並且準備好要掙脫束縛、拿回屬於自己的自主權，這是一個覺察與釋放的重要轉捩點，勇敢邁出這一步。',
+      careerUp:'工作上你可能因為金錢壓力、對現狀的恐懼而困在一份不喜歡的工作或不健康的職場關係裡，這張牌提醒你先誠實面對自己被什麼綁住，才能找到出路。',
+      careerRev:'你正逐漸從讓自己感到窒息的職場環境或財務壓力中掙脫出來，準備重新拿回主導權，這是離職、轉換跑道或處理債務問題的好時機，勇敢跨出這一步。'},
+    {n:16, name:'高塔 The Tower', img:'RWS_Tarot_16_Tower.jpg',
+      up:'突如其來的劇變震盪了原本的結構，雖然衝擊很大，卻也讓真相浮現',
+      rev:'遲遲不願面對必要的改變，讓崩解的壓力持續累積、延後爆發',
+      loveUp:'感情裡可能會出現突如其來的變動，例如一次坦白的爭吵或意外曝光的真相，雖然衝擊很大，卻也讓長期被掩蓋的問題真正浮出水面，是重建關係的契機。',
+      loveRev:'你可能一直遲遲不願面對感情裡必要的改變，讓問題持續累積、遲早會爆發，這張牌提醒你與其等到關係徹底崩解，不如主動誠實面對眼前的裂縫。',
+      careerUp:'工作上可能會遇到突然的變動，例如組織重整、專案臨時喊卡，雖然衝擊不小，卻也讓原本隱藏的問題真相大白，長遠來看反而是重新整頓的契機。',
+      careerRev:'職場上你可能一直逃避該面對的重大改變，導致壓力持續累積、遲早會以更劇烈的方式爆發，這張牌提醒你與其被動等待衝擊發生，不如主動求變。'},
+    {n:17, name:'星星 The Star', img:'RWS_Tarot_17_Star.jpg',
+      up:'希望、療癒與信念重新升起，這是充滿靈感、值得期待的階段',
+      rev:'信心動搖、對未來感到灰心，需要找回一點點希望感',
+      loveUp:'感情裡希望與信任正在重新升起，即使之前經歷過低潮，這張牌也在提醒你，未來仍然值得期待，保持信念、對這段關係抱持希望，會吸引更多美好的可能。',
+      loveRev:'你可能對這段感情或愛情本身感到有點灰心，信心動搖、覺得未來一片茫然，這張牌提醒你別放棄希望，找回一點點對自己和對愛的信任，情況會慢慢好轉。',
+      careerUp:'工作或財務上正處在充滿靈感與希望的階段，適合規劃長期願景或投入有意義的專案，只要保持信念持續努力，成果會逐漸浮現，值得期待。',
+      careerRev:'職場或財務上你可能對未來感到灰心喪志，覺得努力好像看不到希望，這張牌提醒你先找回一點點對自己的信心，小小的進展也值得被肯定。'},
+    {n:18, name:'月亮 The Moon', img:'RWS_Tarot_18_Moon.jpg',
+      up:'潛意識與直覺正在浮現，眼前的局勢還帶著一層迷霧，別急著下定論',
+      rev:'混亂與恐懼漸漸消散，真相開始一點一點浮出水面',
+      loveUp:'感情裡目前局勢還帶著一層迷霧，可能有些話沒說清楚、或是你對這段關係有種說不出的不安，這時候適合相信直覺，但別急著在資訊不明時下定論。',
+      loveRev:'感情中的混亂與恐懼正在慢慢消散，之前搞不清楚的誤會或曖昧不明的狀態，真相開始一點一點浮出水面，你會漸漸看清楚這段關係真正的樣貌。',
+      careerUp:'工作上局勢還不夠明朗，可能有些內部資訊你還沒完全掌握，容易感到焦慮或不安，這時候別急著做重大決定，先觀察、多蒐集資訊再行動比較保險。',
+      careerRev:'職場上原本讓你感到困惑不安的狀況正在漸漸明朗，之前搞不清楚的狀況或流言，真相會慢慢浮現，你會更清楚該怎麼判斷接下來的方向。'},
+    {n:19, name:'太陽 The Sun', img:'RWS_Tarot_19_Sun.jpg',
+      up:'喜悅、成功與滿滿的活力洋溢而出，是充滿自信與清晰的好時機',
+      rev:'原本該有的好心情被打了折扣，或是過度樂觀、期望有點不切實際',
+      loveUp:'感情裡充滿喜悅、活力與真誠的連結，這是關係中最明亮溫暖的階段，適合公開這段感情、規劃開心的約會，兩人在一起時會感受到滿滿的幸福感。',
+      loveRev:'感情裡原本該有的好心情被打了折扣，可能是其中一方過度樂觀、對關係有不切實際的期待，這張牌提醒你回歸現實，用更真誠的態度看待這段關係。',
+      careerUp:'工作或財務上正處在充滿活力與自信的好時機，你的努力成果會被看見，也很適合展現自己、爭取升遷或曝光機會，整體氛圍相當正向樂觀。',
+      careerRev:'工作上你可能對目前的成果過度樂觀，或是對計畫抱持不切實際的期待，這張牌提醒你腳踏實地檢視現況，避免自負或盲目樂觀讓自己判斷失準。'},
+    {n:20, name:'審判 Judgement', img:'RWS_Tarot_20_Judgement.jpg',
+      up:'覺醒與重新評估自己的時刻，回顧過去的經驗，準備迎向新生',
+      rev:'陷入過度自我批判，或還沒能從過去的經驗中真正學到教訓',
+      loveUp:'感情裡這是一個重新評估關係的時刻，回顧過去相處的經驗，誠實看待這段感情帶給你的成長與學習，準備好迎接一段更成熟、更清醒的關係。',
+      loveRev:'你可能陷入過度自我批判，一直責怪自己在感情裡犯的錯，或是還沒能從過去的關係經驗中真正學到教訓，這張牌提醒你放過自己，才能真正往前走。',
+      careerUp:'工作上這是回顧職涯、重新評估方向的好時機，可能會有一個重要的決定或轉折點出現，誠實檢視過去的經驗，能幫助你做出更清醒的選擇。',
+      careerRev:'職場上你可能過度苛責自己過去的表現，或是還沒真正從失敗的專案中學到教訓，這張牌提醒你停止無謂的自我批判，把經驗轉化成前進的養分。'},
+    {n:21, name:'世界 The World', img:'RWS_Tarot_21_World.jpg',
+      up:'一個階段圓滿完成，帶著成就感與歸屬感，感覺一切完整而和諧',
+      rev:'還差臨門一腳沒有收尾，或者心裡總覺得哪裡不夠完整',
+      loveUp:'感情裡這是一個階段性圓滿完成的時刻，可能是關係修成正果、進入穩定承諾的階段，或是單身者對自己感到完整而吸引到合適的對象，值得慶祝這份成就。',
+      loveRev:'感情中你可能覺得少了臨門一腳，關係一直沒有真正收尾，或是內心總覺得哪裡不夠完整，這張牌提醒你誠實面對還沒解決的課題，才能真正走向圓滿。',
+      careerUp:'工作或財務上一個重要的專案或目標即將圓滿達成，這是收穫成就感、慶祝努力成果的時刻，也代表你已經具備進入下一個更高階段的能力。',
+      careerRev:'職場上你可能覺得努力了很久卻還差一步才能真正完成，或是內心對目前的成果感到不夠踏實，這張牌提醒你找出還沒收尾的環節，補齊最後一塊拼圖。'}
+  ];
+
+  const suitMeta = {
+    wands:{ name:'權杖', file:'Wands', theme:'熱情、行動與創造的火元素' },
+    cups:{ name:'聖杯', file:'Cups', theme:'情感、關係與直覺的水元素' },
+    swords:{ name:'寶劍', file:'Swords', theme:'思維、溝通與衝突的風元素' },
+    pentacles:{ name:'錢幣', file:'Pents', theme:'物質、金錢與實務的土元素' }
+  };
+  const rankCn = ['','一','二','三','四','五','六','七','八','九','十'];
+
+  const suitMeanings = {
+    wands: [
+      {up:'靈感乍現、創意的火花被點燃，一股新的熱情正等著被展開', rev:'遲遲提不起勁、創意卡住，猶豫不決讓熱情delay'},
+      {up:'初步的計畫成形，願意承擔風險跨出舒適圈的第一步', rev:'計畫想得不夠周全、過度分析卻不敢行動，只想待在安全範圍'},
+      {up:'帶著信心往外擴張，眼光放遠、看見成長的機會', rev:'進展受到局限、遇到延誤與挫折，格局暫時被卡住'},
+      {up:'像是家人朋友團聚慶祝的時刻，穩定而有歸屬感', rev:'缺乏支持系統、感覺不太穩定，或是家庭裡有些小摩擦'},
+      {up:'競爭與意見不合浮上檯面，帶著一點緊張的角力', rev:'衝突正在化解，準備和解、找到彼此都能接受的共識'},
+      {up:'努力被看見，帶著成功和眾人的認可凱旋歸來', rev:'付出沒有得到相對的肯定，成就感被打了折扣'},
+      {up:'需要為自己的立場挺身而出，堅守好不容易守下來的位置', rev:'有點想放棄、缺乏自信去捍衛自己原本堅持的東西'},
+      {up:'事情進展飛快，訊息與行動都在加速前進', rev:'步調突然慢下來、混亂延誤，動力好像卡住了'},
+      {up:'已經撐到最後一哩路，帶著疲憊但依然堅韌地咬牙撐住', rev:'變得固執防備、拒絕退讓，或乾脆決定放棄'},
+      {up:'肩上扛著不少責任與壓力，有點吃力但仍努力扛下去', rev:'該放手的責任遲遲沒放，硬撐到快要撐不住'},
+      {up:'帶著新鮮的想法與冒險精神，充滿好奇心地想探索新事物', rev:'有點浮躁沒耐性、想法還不夠成熟，容易三分鐘熱度'},
+      {up:'勇敢衝勁十足、充滿魅力地往目標直衝過去', rev:'行事魯莽衝動、缺乏耐心，容易半途而廢或急躁行事'},
+      {up:'自信、熱情又充滿社交魅力，樂觀地感染身邊的人', rev:'情緒起伏大、容易嫉妒或沒安全感，變得有點強勢'},
+      {up:'展現領導力與大格局視野，敢做大膽的決定', rev:'強勢霸道、獨斷專行，或是領導力顯得軟弱無力'}
+    ],
+    cups: [
+      {up:'新的感情或情緒正在萌芽，內心被溫柔地打開', rev:'感覺情緒空虛、冷漠疏離，或覺得自己不被愛'},
+      {up:'彼此心意相通、互相尊重，是一段緊密連結的關係', rev:'溝通不良、彼此有點疏離，關係出現裂痕'},
+      {up:'和朋友聚會慶祝的歡樂時光，社交生活熱鬧豐富', rev:'八卦流言或過度社交讓人身心俱疲，或是感覺被孤立'},
+      {up:'有點提不起勁、對眼前的一切感到麻木或不滿足', rev:'重新看清現況，願意選擇讓自己快樂一點的方式'},
+      {up:'沉浸在失落與悲傷裡，還沒走出遺憾的情緒', rev:'漸漸能接受過去，開始把注意力放回還擁有的部分'},
+      {up:'懷舊的溫暖回憶湧上心頭，帶著熟悉的安慰感', rev:'被困在過去走不出來，或是終於決定放下、往前走'},
+      {up:'眼前有很多選擇卻有點三心二意，容易陷入不切實際的幻想', rev:'看清楚哪些是不切實際的，終於能做出明確的選擇'},
+      {up:'決定放下已經不再合適的東西，去尋找更真實的答案', rev:'停滯不前、害怕改變，寧願留在不太滿意的處境裡'},
+      {up:'願望成真、心滿意足，是值得開心慶祝的成果', rev:'得到的成果沒有帶來真正的滿足，甚至有點自滿'},
+      {up:'家庭和樂、情緒穩定，帶著滿滿的幸福與歸屬感', rev:'家裡氣氛不太和諧，關係中有些衝突或疏離感'},
+      {up:'帶著理想主義與敏感細膩的心，像個純真的夢想家', rev:'情緒有點脆弱不成熟，或是逃避現實不想面對'},
+      {up:'浪漫、優雅又懂得談判協調，帶著理想主義的溫柔攻勢', rev:'情緒化、容易鬧脾氣，或是為了避免衝突而選擇逃避'},
+      {up:'溫暖、有同理心又充滿直覺，願意支持身邊的人', rev:'給得太多犧牲自己，或是過度敏感、缺乏安全感'},
+      {up:'在理性與感性之間找到平衡，成熟又值得信任', rev:'情緒上有點壓抑冷漠，或是控制欲強、只顧自己'}
+    ],
+    swords: [
+      {up:'思路變得清晰，新的想法帶來突破的力量', rev:'溝通出現落差，容易產生誤解甚至衝突'},
+      {up:'面臨兩難的抉擇，選擇被暫時擱置或刻意迴避', rev:'猶豫不決、內心焦慮，或者真相終於水落石出'},
+      {up:'心碎與失落的感受，需要時間去消化這份傷痛', rev:'正在慢慢療癒，學著寬恕與和解'},
+      {up:'需要停下來休息、讓自己喘口氣，好好恢復元氣', rev:'重新打起精神，準備好回到原本的生活步調'},
+      {up:'爭執與競爭氣氛濃厚，彼此都不太肯退讓', rev:'願意和解、放下輸贏，找到彼此都能接受的方式'},
+      {up:'帶著過去的教訓，準備啟程前往更平靜的地方', rev:'還困在過去的模式裡，一直重複繞不出來'},
+      {up:'用一點策略或小手段來達成目的，帶點狡猾的成分', rev:'良心開始不安，準備坦承或彌補之前的手段'},
+      {up:'感覺被困住、無力招架，好像被自己的想法綁住了', rev:'開始找到出口，慢慢掙脫原本困住自己的框架'},
+      {up:'焦慮和擔憂在腦中揮之不去，帶著壓力難以入眠', rev:'願意正視恐懼、尋求協助，慢慢從低潮中走出來'},
+      {up:'已經到了谷底，感覺被榨乾、無力再撐下去', rev:'撐過最壞的情況，開始慢慢恢復、學到教訓'},
+      {up:'充滿好奇心又健談，思維敏捷、觀察力十足', rev:'說話有點刻薄或愛八卦，行事缺乏周全的計畫'},
+      {up:'直接果斷、聰明大膽，帶著目標衝刺的野心', rev:'說話太衝、態度強硬，甚至有點咄咄逼人'},
+      {up:'獨立、公正又理性，能給出中肯的建議', rev:'說話尖銳、態度悲觀，或是有點操弄人心'},
+      {up:'理性權威、講求原則，用邏輯與紀律做出判斷', rev:'過於冷酷無情或獨斷專行，缺乏彈性'}
+    ],
+    pentacles: [
+      {up:'一個實際的新機會出現，資源與穩定感正在建立', rev:'錯過眼前的機會，或投資方向、資源分配出了差錯'},
+      {up:'同時周旋在好幾件事情之間，需要靈活調度資源', rev:'資源分配失衡、事情安排得有點混亂'},
+      {up:'透過團隊合作、共同目標一起把事情完成', rev:'缺乏默契或動力，團隊裡出現各自為政的狀況'},
+      {up:'把資源牢牢抓在手裡，重視安全感與穩定', rev:'太執著於掌控金錢反而不夠靈活，或是花錢有點衝動'},
+      {up:'遇到經濟或處境上的困難，感覺有點孤立無援', rev:'情況正在好轉，慢慢從低潮中恢復過來'},
+      {up:'願意分享、給予支持，物質上的幫助讓人感恩', rev:'施與受之間有點不對等，或藏著權力上的算計'},
+      {up:'耐心等待收成，努力終將帶來回報', rev:'進度停滯不前，努力似乎還沒看到成果，容易心急'},
+      {up:'專注磨練技能、精益求精，朝專業之路邁進', rev:'做事有點敷衍應付，缺乏用心與動力'},
+      {up:'憑自己的努力獲得成果，享受獨立自足的成就感', rev:'物質上有點不穩定，或行事略嫌不計後果'},
+      {up:'累積下來的家業與傳承，帶來穩定與富足感', rev:'家族或財務上出現糾紛，穩定的基礎受到動搖'},
+      {up:'腳踏實地、勤奮好學，正朝著目標一步步前進', rev:'有點三心二意、缺乏行動力，容易錯失機會'},
+      {up:'務實可靠、按部就班，願意穩紮穩打地努力', rev:'顯得沉悶被動，或是變得像工作狂一樣停不下來'},
+      {up:'溫暖務實又懂得照顧人，把日子過得安穩舒適', rev:'有點自私或缺乏安全感，過度在意物質層面'},
+      {up:'穩重可靠、懂得經營，帶來豐盛與安全感', rev:'過度物質導向，或做出不太理智的財務決定'}
+    ]
+  };
+  const courtTitles = ['侍者','騎士','皇后','國王'];
+
+  function minorFilename(suitKey, rankNum){
+    const meta = suitMeta[suitKey];
+    if(suitKey === 'wands' && rankNum === 9) return 'Tarot_Nine_of_Wands.jpg';
+    const numStr = (rankNum < 10 ? '0'+rankNum : ''+rankNum);
+    return meta.file + numStr + '.jpg';
+  }
+
+  const suitElement = { wands:'fire', cups:'water', swords:'air', pentacles:'earth' };
+
+  function buildDeck(){
+    const deck = majorArcana.map(function(c){
+      return { id:'major-'+c.n, name:c.name, img:c.img, suit:'major', element:null, numberRank:null, isCourt:false,
+        up:c.up, rev:c.rev, loveUp:c.loveUp, loveRev:c.loveRev, careerUp:c.careerUp, careerRev:c.careerRev };
+    });
+    Object.keys(suitMeta).forEach(function(suitKey){
+      const meta = suitMeta[suitKey];
+      const meanings = suitMeanings[suitKey];
+      for(let i=1;i<=10;i++){
+        const m = meanings[i-1];
+        deck.push({ id:suitKey+'-'+i, name:meta.name+rankCn[i], img:minorFilename(suitKey,i), suit:suitKey,
+          element:suitElement[suitKey], numberRank:i, isCourt:false, up:m.up, rev:m.rev });
+      }
+      const courtRanks = [11,12,13,14];
+      courtTitles.forEach(function(title, idx){
+        const m = meanings[10+idx];
+        deck.push({ id:suitKey+'-court'+idx, name:meta.name+title, img:minorFilename(suitKey, courtRanks[idx]), suit:suitKey,
+          element:suitElement[suitKey], numberRank:null, isCourt:true, up:m.up, rev:m.rev });
+      });
+    });
+    return deck;
+  }
+  const FULL_DECK = buildDeck(); // 78 張
+  function imgUrl(filename){ return 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(filename); }
+
+
+  /* ---------- 依花色的情境轉譯（小阿爾克那用：花色能量套進感情／工作財務的專屬開場） ---------- */
+  const suitDomainBridge = {
+    wands: {
+      love:{ up:'這張牌屬於熱情、行動與創造力十足的火元素，套用在感情裡，代表你們之間帶著積極主動、勇於嘗試的能量，',
+             rev:'這張牌屬於熱情、行動與創造力十足的火元素，套用在感情裡，代表這股衝勁可能用錯了地方或消耗殆盡，' },
+      career:{ up:'這張牌屬於熱情、行動與創造力十足的火元素，放在工作與財務上，代表你正憑著十足的行動力與衝勁往前推進，',
+               rev:'這張牌屬於熱情、行動與創造力十足的火元素，放在工作與財務上，代表這股行動力目前有點使錯力氣或後繼無力，' }
+    },
+    cups: {
+      love:{ up:'這張牌本身就與情感、關係和直覺緊密相關，套用在感情裡格外貼切，直接反映出你們之間細膩的情感流動，',
+             rev:'這張牌本身就與情感、關係和直覺緊密相關，套用在感情裡格外貼切，也直接點出目前情感面出現的卡點，' },
+      career:{ up:'這張牌原本主宰情感與直覺，放在工作與財務上，提醒你人際關係、團隊氛圍與直覺判斷會是這次的關鍵，',
+               rev:'這張牌原本主宰情感與直覺，放在工作與財務上，代表團隊氣氛或人際互動出現了需要留意的狀況，' }
+    },
+    swords: {
+      love:{ up:'這張牌談的是思維、溝通與衝突的風元素，放進感情裡，代表誠實的對話與清楚的表達會是這段關係的關鍵，',
+             rev:'這張牌談的是思維、溝通與衝突的風元素，放進感情裡，代表你們之間的溝通出現了誤解或不必要的摩擦，' },
+      career:{ up:'這張牌談的是邏輯、策略與決斷力的風元素，放在工作與財務上，代表清晰的思路與果斷的行動會帶來突破，',
+               rev:'這張牌談的是邏輯、策略與決斷力的風元素，放在工作與財務上，代表溝通不良或決策失誤正在造成困擾，' }
+    },
+    pentacles: {
+      love:{ up:'這張牌原本談的是金錢與實務的土元素，放進感情裡，代表你們之間務實而穩定的相處方式正在發揮作用，',
+             rev:'這張牌原本談的是金錢與實務的土元素，放進感情裡，代表關係中現實面或安全感的問題正需要被正視，' },
+      career:{ up:'這張牌本來就與金錢、實務高度相關，套用在工作與財務上再貼切不過，直接對應你目前的職涯與收支狀況，',
+               rev:'這張牌本來就與金錢、實務高度相關，套用在工作與財務上再貼切不過，也直接點出財務或工作上的隱憂，' }
+    }
+  };
+
+  const closingPool = {
+    love: {
+      up: [
+        '如果你正朝著這個方向努力，不妨放心去愛、主動一點，這段關係值得你投入更多信任與行動。',
+        '建議把握這股正向的氛圍，多花時間陪伴對方、把心裡話說出口，關係會有實質的進展。',
+        '這是適合把關係往前推一步的時機，不管是規劃約會還是討論未來，主動提出都很有機會被正面回應。',
+        '建議趁現在把心裡真正的感受告訴對方，坦誠一點反而會讓彼此更靠近，別把好時機拖成猶豫。'
+      ],
+      rev: [
+        '建議先放慢腳步，把該釐清的心結誠實說開，別讓一時的誤會或衝動越滾越大、越拖越難處理。',
+        '這時候需要多一點耐心與傾聽，急著要對方立刻改變或給答案，反而容易讓關係更緊張。',
+        '建議先給彼此一點各自冷靜的空間，不用急著在情緒最滿的時候討論重要決定，等平靜一點再開口。',
+        '這陣子適合先照顧好自己的情緒，別把不安全感投射到對方身上，穩住自己，關係才有機會慢慢回穩。'
+      ]
+    },
+    career: {
+      up: [
+        '這是值得把握的好時機，建議主動爭取、加快腳步推進手上的計畫或提案，成果值得期待。',
+        '建議趁著這股順風，把握機會展現自己的能力，無論是升遷、加薪還是新合作都適合主動出擊。',
+        '建議把手上準備好的成果整理成具體的簡報或提案，找對的時間點提出來，這時候提出通常會有好結果。',
+        '這階段適合多爭取曝光的機會，不管是主動接手新任務還是拓展人脈，都會為你帶來實質的加分。'
+      ],
+      rev: [
+        '建議先重新盤點手上的資源與計畫，把卡住的環節處理好，別讓一時的挫折影響長期的方向。',
+        '這時候需要多一點耐心整頓與檢討，急著求成或衝動做決定，反而容易讓情況更加棘手。',
+        '建議先把眼前最急迫的事情處理完，暫時別攬下新的責任或投資，先求穩再求快。',
+        '這陣子適合低調一點，把基本功練紮實，別在情勢不明朗時做出重大的職涯或財務決定。'
+      ]
+    }
+  };
+
+  const generalClosingPool = {
+    up: [
+      '整體來說這是偏向順利的訊號，可以放心依照目前的方向前進，機會不用等，遇到了就把握，別因為猶豫而讓好時機白白溜走。',
+      '牌面偏向正面，代表這件事的發展算是站在你這邊，保持信心繼續走下去，該做的準備做好，剩下的交給時間就好。',
+      '這陣子的能量相當支持你去嘗試新的可能，遇到選擇時，不妨聽從內心比較嚮往的那個方向。',
+      '整體氛圍偏向樂觀，代表你目前的努力大致上是對的方向，繼續保持，成果會慢慢浮現。'
+    ],
+    rev: [
+      '這提醒你先緩一緩，把卡住的地方處理清楚，操之過急反而容易把事情搞砸，給自己一點喘息的空間，也給事情一點沉澱的時間。',
+      '建議先冷靜下來重新盤點現況，這不是靠蠻力就能解決的階段，耐心會是關鍵，先把心態調整好，行動才會走得穩。',
+      '這段時間適合多觀察、少行動，急著下決定反而容易讓情況變得更複雜，先讓自己喘口氣。',
+      '牌面在提醒你，有些事情需要時間發酵，勉強推進不見得會有好結果，不如先把注意力放回自己身上。'
+    ]
+  };
+
+  function pickRandom(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+  // 針對單張牌，依情境（感情／工作財務／一般）產生至少100字的專屬解讀
+  function domainAnswer(card, domain, question){
+    const tone = card.reversed ? 'rev' : 'up';
+    if(card.suit === 'major'){
+      if(domain === 'love' || domain === 'career'){
+        const base = domain === 'love' ? (card.reversed ? card.loveRev : card.loveUp) : (card.reversed ? card.careerRev : card.careerUp);
+        return base + ' ' + pickRandom(closingPool[domain][tone]);
+      }
+      const essence = card.reversed ? card.rev : card.up;
+      const qShort = question.length > 20 ? question.slice(0,20)+'…' : question;
+      return '針對你這次問的「'+qShort+'」，把這張牌套進來看，'+essence+'。'+pickRandom(generalClosingPool[tone]);
+    }
+    const essence = card.reversed ? card.rev : card.up;
+    if(domain === 'love' || domain === 'career'){
+      const bridge = suitDomainBridge[card.suit][domain][tone];
+      const closing = pickRandom(closingPool[domain][tone]);
+      return bridge + essence + '。' + closing;
+    }
+    const qShort = question.length > 20 ? question.slice(0,20)+'…' : question;
+    return '針對你這次問的「'+qShort+'」，把這張牌套進來看，'+essence+'。'+pickRandom(generalClosingPool[tone]);
+  }
+
+  const domainForType = { love:'love', career:'career', daily:'general', single:'general', general3:'general', celtic:'general' };
+
+  /* ---------- 貓咪梗圖（依語氣分類，取自 Wikimedia Commons 共享授權圖片，多種類避免重複） ---------- */
+  const catMemeSets = {
+    positive: [
+      {file:'So happy smiling cat.jpg', caption:'塔羅精靈也覺得這樣很不錯 😻'},
+      {file:'Funny-Cat 350816-300x225 (4792429010).jpg', caption:'能量很順，衝就對了！'},
+      {file:'Cat wearing sunglasses.jpg', caption:'自信滿滿，就是你的氣場'}
+    ],
+    negative: [
+      {file:'Lazy Cat in the sun at Tum Bur in Hattingen.jpg', caption:'先躺平休息一下，別急'},
+      {file:'Sleepy Cat img3.JPG', caption:'累了齁，慢慢來沒關係'},
+      {file:'Cat hiding under a blanket.jpg', caption:'先躲起來緩一緩也沒關係'}
+    ],
+    mixed: [
+      {file:'Surprised CAT!.jpg', caption:'？？先觀察一下再說'},
+      {file:'THE CONFUSED CAT.jpg', caption:'霧煞煞，建議再想清楚一點'},
+      {file:'Cat Stretch.png', caption:'伸個懶腰，準備好面對接下來'}
+    ]
+  };
+
+  /* ---------- 問題分類邏輯 ---------- */
+  const spreadTemplates = {
+    single:  {name:'單張爆雷牌',        positions:['解答']},
+    daily:   {name:'今日運勢單張牌',    positions:['今日指引']},
+    love:    {name:'感情連環扣三牌',    positions:['你的感受','對方的狀態','關係建議']},
+    career:  {name:'事業運勢三連拍',    positions:['目前狀況','潛在挑戰','行動建議']},
+    general3:{name:'過去現在未來 一次看',positions:['過去','現在','未來']},
+    celtic:  {name:'凱爾特十字全套服務',positions:['現況','挑戰','潛意識根基','過去','意識目標','近期未來','自我態度','外在影響','希望與恐懼','最終結果']}
+  };
+
+  function classify(question){
+    const q = question.trim();
+    const len = q.length;
+    const complexPattern = /(為什麼|为什么|該怎麼辦|该怎么办|怎麼辦|怎么办|整體|全方位|詳細|详细|深入|接下來該|接下来该|未來走向|未来走向|人生方向)/;
+    const multiClause = (q.match(/[，,]/g)||[]).length >= 2 || /(而且|以及|同時|同时)/.test(q);
+    if(len > 40 || complexPattern.test(q) || multiClause){
+      return {type:'celtic', reason:'這題有點深欸，牌都不夠用了，直接上凱爾特十字十張全套伺候 🧎'};
+    }
+    const loveKeywords = /(感情|愛情|爱情|戀愛|恋爱|喜歡|喜欢|曖昧|暧昧|復合|复合|分手|結婚|结婚|另一半|伴侶|伴侣|前任|告白|桃花)/;
+    if(loveKeywords.test(q)){
+      return {type:'love', reason:'偵測到感情話題警報 🚨，抽三張把來龍去脈講清楚'};
+    }
+    const careerKeywords = /(工作|事業|事业|升遷|升迁|面試|面试|創業|创业|財運|财运|金錢|金钱|投資|投资|考試|考试|學業|学业|加薪|離職|离职|轉職|转职|求職|求职)/;
+    if(careerKeywords.test(q)){
+      return {type:'career', reason:'偵測到工作／財運關鍵字，三張牌帶你看現況、卡點跟建議'};
+    }
+    const dailyKeywords = /(運勢|运势)/;
+    if(dailyKeywords.test(q)){
+      return {type:'daily', reason:'今日運勢報到，一張牌快速給你今天的方向'};
+    }
+    const yesNoKeywords = /(嗎|吗|是否|會不會|会不会|能不能|可以嗎|可以吗|可不可以|有沒有|有没有|是不是)/;
+    if(yesNoKeywords.test(q)){
+      return {type:'single', reason:'這是非題來的，一張牌直接給你答案，不囉嗦'};
+    }
+    return {type:'general3', reason:'沒特別分類齁，那就照經典款：過去、現在、未來，三張見真章'};
+  }
+
+  /* ---------- 洗牌 ---------- */
+  function shuffledDeck(){
+    const arr = FULL_DECK.slice();
+    for(let i=arr.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]] = [arr[j],arr[i]];
+    }
+    return arr.map(function(card){ return Object.assign({}, card, { reversed: Math.random() < 0.5 }); });
+  }
+
+  function escapeHtml(str){
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ---------- 整體解讀 / 建議：分段落敘事＋重點顏色標記＋豐富的多牌整合故事線 ---------- */
+  function shortQuestion(q){
+    return q.length > 24 ? q.slice(0,24)+'…' : q;
+  }
+
+  function toneFromCards(cards){
+    const reversedCount = cards.filter(function(c){ return c.reversed; }).length;
+    const ratio = reversedCount / cards.length;
+    if(ratio >= 0.6) return 'negative';
+    if(ratio <= 0.2) return 'positive';
+    return 'mixed';
+  }
+
+  function orientTag(card){
+    return card.reversed ? '<span class="hl-rev">逆位</span>' : '<span class="hl-up">正位</span>';
+  }
+  function cardNameHl(card){
+    return '<span class="hl-card">「'+card.name+'」</span>';
+  }
+  function posNameHl(label){
+    return '<span class="hl-pos">「'+label+'」</span>';
+  }
+
+  /* ---- 五大角度整合法：元素／數字／人物／正逆位（內容與逐張詳解完全不同，避免文字重複） ---- */
+  const elementMeta = {
+    fire:{ label:'🔥 火元素（權杖）', focus:'行動、熱情與創造力' },
+    water:{ label:'💧 水元素（聖杯）', focus:'情感、人際與直覺' },
+    air:{ label:'🌬️ 風元素（寶劍）', focus:'思考、溝通與理性判斷' },
+    earth:{ label:'🪙 土元素（錢幣）', focus:'安全感、財務與實際行動' }
+  };
+  const numberMeta = {
+    1:'新的開始，像種子初萌，代表想法剛萌生、正要起步的階段',
+    2:'選擇與平衡，進入雙向關係，需要學習合作、也可能面臨猶豫不決',
+    3:'擴展與創造，能量開始成形外展，是計畫展開、創意萌發的階段',
+    4:'穩定與基礎，建立結構與秩序，讓事情變得更加穩固',
+    5:'改變與動盪，挑戰出現，考驗你的彈性與突破框架的能力',
+    6:'和諧與整合，經歷動盪後逐漸找回平衡，學習關係中的相互影響',
+    7:'探索與覺察，進入內在探索與自我提問，準備突破舒適圈',
+    8:'成熟與精進，投入實質努力，進入專業累積的重要階段',
+    9:'反思與整合，收斂能量、沉澱經驗，準備迎接轉化',
+    10:'完結與轉化，一個循環結束，新的可能正要誕生'
+  };
+
+  function analyzeElements(cards){
+    const counts = {fire:0,water:0,air:0,earth:0};
+    cards.forEach(function(c){ if(c.element) counts[c.element]++; });
+    const total = Object.keys(counts).reduce(function(s,k){ return s+counts[k]; }, 0);
+    if(total === 0){
+      return '這次抽到的牌以<strong>大阿爾克那</strong>為主，代表這件事牽涉的是比較根本的人生課題，而不只是日常瑣事的小細節，值得你認真看待、多花點心思面對。';
+    }
+    const entries = Object.keys(counts).filter(function(k){ return counts[k]>0; }).sort(function(a,b){ return counts[b]-counts[a]; });
+    const top = entries[0];
+    const meta = elementMeta[top];
+    let text = '這次抽到的牌裡，' + meta.label + ' 出現得最多，顯示你目前的能量焦點集中在<strong>' + meta.focus + '</strong>這個層面上。';
+    const missing = Object.keys(elementMeta).filter(function(k){ return counts[k]===0; });
+    if(missing.length > 0 && missing.length < 4){
+      const missNames = missing.map(function(k){ return elementMeta[k].label; }).join('、');
+      text += ' 牌面中沒有出現的 ' + missNames + '，也可能反映出目前比較被忽略、或還沒被好好處理到的面向。';
+    }
+    return text;
+  }
+
+  function analyzeNumbers(cards){
+    const numbered = cards.filter(function(c){ return c.numberRank; });
+    if(numbered.length < 2) return null;
+    const seq = numbered.map(function(c){ return c.numberRank; });
+    const parts = numbered.map(function(c){ return c.numberRank + '（' + numberMeta[c.numberRank].split('，')[0] + '）'; });
+    let text = '從數字的角度來看，這次抽到的數字牌依序是 ' + parts.join(' → ') + '，';
+    if(seq[0] < seq[seq.length-1]) text += '整體數字呈現<strong>從小到大、逐漸推進</strong>的走勢，代表事情正朝著更成熟、更完整的階段前進。';
+    else if(seq[0] > seq[seq.length-1]) text += '整體數字呈現<strong>從大到小、重新歸零</strong>的走勢，代表一個循環正在收尾，準備進入新的起點。';
+    else text += '數字之間有進有退，代表這件事的進展不是一直線，過程中會有反覆，這是正常的。';
+    return text;
+  }
+
+  function analyzeCourt(cards){
+    const courts = cards.filter(function(c){ return c.isCourt; });
+    if(courts.length === 0) return null;
+    const names = courts.map(function(c){ return cardNameHl(c); }).join('、');
+    return '牌面中出現了 ' + names + ' 這樣的宮廷人物牌，這通常代表某個具體的「人」或某種鮮明的性格特質正在這件事裡扮演關鍵角色——可能是你自己正展現出的樣子，也可能是身邊某個人帶來的影響，可以留意生活中是否有符合這種特質的人或狀態。';
+  }
+
+  function energyFlowNarrative(c0, c1, c2){
+    const n0 = cardNameHl(c0), n1 = cardNameHl(c1), n2 = cardNameHl(c2);
+    const key = (c0.reversed?1:0) + '' + (c1.reversed?1:0) + '' + (c2.reversed?1:0);
+    const map = {
+      '000': '整段流動從 ' + n0 + ' 開始，經過 ' + n1 + ' 的推進，最後在 ' + n2 + ' 收尾，三張都是正位——能量算是<strong>順的</strong>，不太需要用蠻力硬推，順著節奏走就好。',
+      '001': n0 + ' 和 ' + n1 + ' 都算順利，不過最後 ' + n2 + ' 是逆位，代表收尾階段可能會冒出一點變數——前面鬆，後面反而要多留意一點細節，別掉以輕心。',
+      '010': n0 + ' 和 ' + n2 + ' 都是正位，中間的 ' + n1 + ' 卻是逆位——中間會經過一段卡關期，但頭尾都還算穩，這段陣痛撐過去，結果不會太差。',
+      '011': n0 + ' 還算是個穩的起點，但接下來的 ' + n1 + ' 和 ' + n2 + ' 都翻成逆位——後面會有點後繼無力，建議放慢腳步，先把卡住的地方處理好，別硬撐。',
+      '100': n0 + ' 是逆位，起步時確實卡卡的，不過 ' + n1 + ' 和 ' + n2 + ' 都轉為正位——這是<strong>先苦後甘</strong>的走勢，撐過最初的低潮就會慢慢回穩。',
+      '101': n0 + ' 和 ' + n2 + ' 都是逆位，中間的 ' + n1 + ' 卻是正位——中間會有一段轉機，但頭尾都需要謹慎，先別高興得太早。',
+      '110': n0 + ' 和 ' + n1 + ' 都是逆位，一路走來都不算輕鬆，但 ' + n2 + ' 翻回正位收尾——這是<strong>辛苦有回報</strong>的類型，撐過去是值得的。',
+      '111': '三張牌 ' + n0 + '、' + n1 + '、' + n2 + ' 全部都是逆位——整體能量偏向<strong>卡得比較深</strong>，急不得，這階段更適合沉澱，而不是硬衝。'
+    };
+    return map[key];
+  }
+
+  const questionCorePool = {
+    love: [
+      '你問的「{q}」，說到底其實是想知道：這段感情值不值得繼續投入，還有對方心裡到底是怎麼想的。',
+      '「{q}」這句話背後，真正在意的其實是——這段關係還有沒有轉圜的空間，還是該開始為自己多想一點。',
+      '會問「{q}」，通常是因為心裡已經有點不安了，想要的與其說是答案，不如說是一份可以安心下來的確認。'
+    ],
+    career: [
+      '你問的「{q}」，核心其實是想確認：現在這條路走下去值不值得，還有該怎麼替自己爭取更好的位置。',
+      '「{q}」這個問題，感覺你真正想知道的是——現在的努力方向對不對，接下來力氣該往哪裡用。',
+      '問出「{q}」的當下，通常代表你已經感覺到有些什麼不太對勁，想找一個角度重新確認自己的判斷。'
+    ],
+    daily: [
+      '想知道今天的整體狀態，其實是想找一個提醒——今天有哪些地方該多留意，哪些地方可以放心去做。',
+      '問今天的運勢，某種程度上是想給自己一點方向感，讓接下來的一天走得更安心一點。'
+    ],
+    single: [
+      '「{q}」這個是非題背後，你心裡可能已經有一點預感了，只是想要多一份確認和心理準備。',
+      '會直接問「{q}」，通常代表你已經很想要一個明確的方向，不想再自己反覆猜測。'
+    ],
+    celtic: [
+      '你問的「{q}」牽涉的層面不少，說到底，你想要的其實是一張完整的地圖——知道自己現在站在哪裡、卡在哪裡，又該往哪走。',
+      '「{q}」這種份量的問題，往往不是想要單一答案，而是想把整個局勢看清楚，找回一點掌控感。'
+    ],
+    general3: [
+      '「{q}」這個問題，感覺你想知道的是事情的來龍去脈——從過去怎麼走到現在，又會往哪個方向發展。',
+      '問「{q}」的時候，通常是想確認自己一路走來的判斷，還有接下來該用什麼心態面對。'
+    ]
+  };
+
+  function buildQuestionCore(typeKey, question){
+    const q = escapeHtml(shortQuestion(question));
+    const pool = questionCorePool[typeKey] || questionCorePool.general3;
+    return pickRandom(pool).split('{q}').join(q);
+  }
+
+  function buildOverallSpreadStory(cards, template){
+    if(cards.length === 1){
+      const c = cards[0];
+      const m = c.reversed ? c.rev : c.up;
+      let text = '這次只抽到一張牌——' + cardNameHl(c) + '（' + orientTag(c) + '），但一張牌有時候比一整排牌更直接，它想告訴你的是：' + m + '。';
+      if(c.element) text += ' ' + elementMeta[c.element].label + ' 的能量在這裡特別明顯，聚焦在<strong>' + elementMeta[c.element].focus + '</strong>這件事上。';
+      else text += ' 這張屬於<strong>大阿爾克那</strong>，代表這牽涉的是比較根本的課題，不只是表面的小事。';
+      if(c.numberRank) text += ' 從數字來看，這正處在「' + numberMeta[c.numberRank] + '」的階段。';
+      else if(c.isCourt) text += ' 這是一張宮廷人物牌，代表某個具體的人或鮮明的性格特質正牽動著這件事，留意一下是否對應到你認識的誰。';
+      return text;
+    }
+
+    let narrative;
+    if(cards.length >= 4){
+      // 十張牌：只挑「現況／挑戰／最終結果」幾個代表性位置串成故事，避免變成逐張列點
+      const c0 = cards[0], c1 = cards[1], c9 = cards[9];
+      const m0 = c0.reversed ? c0.rev : c0.up;
+      const m1 = c1.reversed ? c1.rev : c1.up;
+      const m9 = c9.reversed ? c9.rev : c9.up;
+      const midLabels = template.positions.slice(2,9).map(function(p){ return posNameHl(p); }).join('、');
+      narrative = '故事的起點落在「' + template.positions[0] + '」的 ' + cardNameHl(c0) + '（' + orientTag(c0) + '），帶出的是' + m0 + '。' +
+        '而「' + template.positions[1] + '」浮現的是 ' + cardNameHl(c1) + '（' + orientTag(c1) + '），點出目前最核心的糾結：' + m1 + '。' +
+        '中間其餘幾張牌，也就是 ' + midLabels + '，補充了更細緻的周邊脈絡。' +
+        '最後，一切收斂到「' + template.positions[9] + '」的 ' + cardNameHl(c9) + '（' + orientTag(c9) + '），指向的是' + m9 + '。';
+    } else {
+      const sentences = cards.map(function(c, i){
+        const m = c.reversed ? c.rev : c.up;
+        let connector;
+        if(i === 0) connector = '故事的起點落在 ';
+        else if(i === cards.length - 1) connector = '一路發展下來，最後停在 ';
+        else connector = '接著，畫面轉到 ';
+        return connector + cardNameHl(c) + '（' + orientTag(c) + '），帶出的是' + m + '。';
+      });
+      narrative = sentences.join('');
+    }
+
+    let extra = analyzeElements(cards);
+    const numText = analyzeNumbers(cards);
+    if(numText) extra += ' ' + numText;
+    const courtText = analyzeCourt(cards);
+    if(courtText) extra += ' ' + courtText;
+    return narrative + ' ' + extra;
+  }
+
+  const currentEnergyFallback = {
+    positive: [
+      '如果要形容現在的能量，比較像是風已經在幫你了——不是毫無阻力，但整體是順的，不太需要用蠻力硬推。',
+      '此刻的能量偏向鬆動與流動，很多卡住的地方正在慢慢解開，是個適合往前走的時間點。'
+    ],
+    negative: [
+      '老實說，現在的能量有點緊繃、卡卡的，不是什麼都不能做，而是急著求快反而容易碰壁，這階段更需要耐心。',
+      '目前的能量偏向內收，比較適合沉澱和整理，而不是往外衝刺，勉強硬撐只會更消耗自己。'
+    ],
+    mixed: [
+      '這次的能量不是單一方向，有清楚的部分、也有還在醞釀的部分，代表事情正在轉變中，還沒完全定型。',
+      '能量目前處於一種一半一半的狀態，好消息是還有調整的空間，壞消息是也還沒到穩定的時候，需要多一點覺察。'
+    ]
+  };
+
+  function buildCurrentEnergy(cards){
+    const tone = toneFromCards(cards);
+    if(cards.length >= 3){
+      const last = cards.length === 3 ? cards[2] : cards[9];
+      return energyFlowNarrative(cards[0], cards[1], last);
+    }
+    return pickRandom(currentEnergyFallback[tone]);
+  }
+
+  function buildFinalEncouragement(){
+    const pool = [
+      '塔羅牌不是判決書，它比較像一面鏡子——照出你現在的心情和處境，至於怎麼選、往哪走，決定權永遠在你手上。',
+      '記得，這些牌只是幫你把心裡模糊的感覺說清楚一點，真正的答案，其實你一直都知道，只是需要一點勇氣去承認。',
+      '未來從來都不是註定的，它是由你現在的每一個選擇疊加出來的，牌只是提醒你，此刻有哪些選項值得被看見。',
+      '別把這次的結果當成宿命，它更像一個暫停鍵，讓你有機會停下來想清楚，再決定下一步怎麼走。'
+    ];
+    return pickRandom(pool);
+  }
+
+  /* ---------- 是非題專用：明確傾向判斷（不做百分之百斷言，但給出比較明確的方向） ---------- */
+  // y=偏向是, ly=比較偏向是, m=不一定/看情況, ln=比較偏向不是, n=偏向不是
+  const yesNoData = {
+    major: {
+      0:{up:'ly',rev:'ln'}, 1:{up:'y',rev:'ln'}, 2:{up:'m',rev:'ln'}, 3:{up:'y',rev:'ln'},
+      4:{up:'y',rev:'ln'}, 5:{up:'ly',rev:'m'}, 6:{up:'y',rev:'ln'}, 7:{up:'y',rev:'ln'},
+      8:{up:'y',rev:'ln'}, 9:{up:'m',rev:'ln'}, 10:{up:'y',rev:'ln'}, 11:{up:'y',rev:'ln'},
+      12:{up:'m',rev:'ln'}, 13:{up:'ln',rev:'ln'}, 14:{up:'y',rev:'ln'}, 15:{up:'ln',rev:'ly'},
+      16:{up:'ln',rev:'ln'}, 17:{up:'y',rev:'ln'}, 18:{up:'m',rev:'ly'}, 19:{up:'y',rev:'ly'},
+      20:{up:'y',rev:'ln'}, 21:{up:'y',rev:'ln'}
+    },
+    wands: [
+      {up:'y',rev:'ln'},{up:'ly',rev:'ln'},{up:'y',rev:'ln'},{up:'y',rev:'m'},{up:'m',rev:'ly'},
+      {up:'y',rev:'ln'},{up:'ly',rev:'ln'},{up:'y',rev:'ln'},{up:'ly',rev:'ln'},{up:'ln',rev:'ln'},
+      {up:'ly',rev:'m'},{up:'y',rev:'ln'},{up:'y',rev:'ln'},{up:'y',rev:'ln'}
+    ],
+    cups: [
+      {up:'y',rev:'ln'},{up:'y',rev:'ln'},{up:'y',rev:'m'},{up:'ln',rev:'ly'},{up:'ln',rev:'ly'},
+      {up:'ly',rev:'m'},{up:'m',rev:'ly'},{up:'m',rev:'ln'},{up:'y',rev:'ln'},{up:'y',rev:'ln'},
+      {up:'ly',rev:'m'},{up:'ly',rev:'m'},{up:'y',rev:'ln'},{up:'y',rev:'ln'}
+    ],
+    swords: [
+      {up:'ly',rev:'ln'},{up:'m',rev:'m'},{up:'ln',rev:'ly'},{up:'m',rev:'ly'},{up:'ln',rev:'ly'},
+      {up:'ly',rev:'ln'},{up:'ln',rev:'ly'},{up:'ln',rev:'ly'},{up:'ln',rev:'ly'},{up:'ln',rev:'ly'},
+      {up:'m',rev:'ln'},{up:'ly',rev:'ln'},{up:'ly',rev:'ln'},{up:'ly',rev:'ln'}
+    ],
+    pentacles: [
+      {up:'y',rev:'ln'},{up:'m',rev:'ln'},{up:'y',rev:'ln'},{up:'m',rev:'m'},{up:'ln',rev:'ly'},
+      {up:'y',rev:'m'},{up:'m',rev:'ln'},{up:'y',rev:'ln'},{up:'y',rev:'ln'},{up:'y',rev:'ln'},
+      {up:'ly',rev:'m'},{up:'ly',rev:'ln'},{up:'y',rev:'ln'},{up:'y',rev:'ln'}
+    ]
+  };
+
+  function getYesNoLean(card){
+    if(card.suit === 'major'){
+      const n = parseInt(card.id.split('-')[1], 10);
+      const entry = yesNoData.major[n];
+      return card.reversed ? entry.rev : entry.up;
+    }
+    const parts = card.id.split('-');
+    let entry;
+    if(parts[1].indexOf('court') === 0){
+      const idx = parseInt(parts[1].replace('court',''), 10);
+      entry = yesNoData[card.suit][10 + idx];
+    } else {
+      const rank = parseInt(parts[1], 10);
+      entry = yesNoData[card.suit][rank - 1];
+    }
+    return card.reversed ? entry.rev : entry.up;
+  }
+
+  const leanPhrasePool = {
+    y: [
+      '答案蠻明確地偏向<strong>「是」</strong>，這件事有不錯的機會成真，牌面站在你這邊。',
+      '整體來看答案傾向<strong>「會」</strong>，機率算是站在你這邊，可以帶著信心往前。'
+    ],
+    ly: [
+      '答案比較偏向<strong>「是」</strong>，不過還有一點變數需要你自己努力促成，不是躺著就會發生。',
+      '傾向正面的答案，但不是穩贏的局，還需要一點推力和主動，才會真的成真。'
+    ],
+    m: [
+      '答案不是單純的是或否，比較像<strong>「看情況」</strong>，關鍵其實在於你接下來怎麼做和選擇。',
+      '目前還在未定之天，牌面沒有給出明確的傾向，這代表結果很大程度掌握在你手上。'
+    ],
+    ln: [
+      '答案比較偏向<strong>「不是」</strong>，不過也不是完全沒有機會，還是要看後續的發展和努力。',
+      '傾向偏保留的答案，目前的條件還沒有完全準備好，但情況不是完全定案。'
+    ],
+    n: [
+      '答案蠻明確地偏向<strong>「不是」</strong>，目前的條件不太支持這件事，可能要考慮別的方向。',
+      '整體來看答案傾向<strong>「不會」</strong>，牌面沒有站在這件事這邊，建議先調整期待。'
+    ]
+  };
+
+  function buildYesNoLean(card){
+    const lean = getYesNoLean(card);
+    return pickRandom(leanPhrasePool[lean]);
+  }
+
+  function composeAdviceHTML(typeKey, template, cards, question){
+    const domainKey = domainForType[typeKey] === 'love' ? 'love' : (domainForType[typeKey] === 'career' ? 'career' : 'general');
+    const tone = toneFromCards(cards);
+
+    const parts = [];
+    parts.push('<p><strong>💭 問題核心：</strong>' + buildQuestionCore(typeKey, question) + '</p>');
+    if(typeKey === 'single'){
+      parts.push('<p class="story-arc"><strong>🎯 明確傾向：</strong>' + buildYesNoLean(cards[0]) + '</p>');
+    }
+    parts.push('<p><strong>🔮 整體牌陣分析：</strong>' + buildOverallSpreadStory(cards, template) + '</p>');
+    parts.push('<p class="story-arc"><strong>⚡ 目前能量：</strong>' + buildCurrentEnergy(cards) + '</p>');
+    parts.push('<p><strong>💡 建議：</strong>' + pickRandom(actionAdvicePool[domainKey][tone]) + '</p>');
+    parts.push('<p class="advice-final-note"><strong>🌙 ' + buildFinalEncouragement() + '</strong></p>');
+    return parts.join('');
+  }
+
+  const actionAdvicePool = {
+    love: {
+      positive: [
+        '具體來說，可以主動安排一次好好聊聊的時間，把心裡的感受誠實表達出來，這時候鼓起勇氣往前一步，成功機率相當高。',
+        '建議這幾天就找機會製造相處的時間，不管是約出去走走還是簡單的訊息問候，主動一點會讓關係更快升溫。',
+        '具體來說，可以試著規劃一個能讓兩人都放鬆的小約會，用行動代替言語，往往比單純講道理更有說服力。',
+        '建議把握這陣子的好氣氛，趁機把心裡藏很久的話說出口，這時候說出來被好好接住的機率很高。'
+      ],
+      negative: [
+        '具體來說，這幾天先不要逼對方表態或做重大決定，給彼此一點空間，等情緒都穩定下來之後再談正事會更順利。',
+        '建議先把自己的情緒照顧好，不要在盛怒或委屈的狀態下溝通，等冷靜之後再把話說清楚，效果會好很多。',
+        '具體來說，可以先透過文字訊息緩和一下氣氛，等雙方情緒都降溫了，再約時間當面把話說開。',
+        '建議這陣子先把重點放在照顧自己的情緒上，暫時別追著對方要一個明確的答案，時間會讓事情更清楚。'
+      ],
+      mixed: [
+        '具體來說，可以先從一個小小的、明確的話題開始溝通，測試一下彼此的反應，再決定要不要深入談更重要的事。',
+        '建議把想確認的問題先在心裡列出來，一次只談一個重點，避免一次把所有壓力都丟給對方。',
+        '具體來說，可以先觀察對方這陣子的反應和態度，別急著解讀成好或壞，多蒐集一點資訊再做判斷。',
+        '建議找一個雙方都輕鬆自在的場合聊聊，不要選在剛吵完架或很累的時候討論重要的事。'
+      ]
+    },
+    career: {
+      positive: [
+        '具體來說，這是主動爭取的好時機，可以準備好具體的成果或提案，找適當的時機跟主管或客戶提出來。',
+        '建議把握這陣子的氣勢，優先處理最重要的專案，趁勢把手上的計畫往前推進一大步。',
+        '具體來說，可以主動請纓接下比較有挑戰性的任務，這時候的表現特別容易被看見、被記住。',
+        '建議把握機會多爭取一些對外曝光或人脈拓展的場合，這陣子建立的連結未來會很有幫助。'
+      ],
+      negative: [
+        '具體來說，建議先把手上卡住的項目列出來，一項一項拆解處理，不要同時攬下太多事情增加壓力。',
+        '建議這陣子先把基本功做好、把細節確認清楚，避免在情勢不明朗時就做出重大的職涯或財務決定。',
+        '具體來說，可以找信任的同事或前輩討論一下卡住的地方，有時候旁觀者的一句話能幫你少走很多冤枉路。',
+        '建議把重要的財務或合約決定先擱一擱，等資訊更明朗、心裡更篤定的時候再拍板定案。'
+      ],
+      mixed: [
+        '具體來說，可以先跟同事或主管確認彼此的期待，把模糊的地方問清楚，再決定下一步怎麼走。',
+        '建議把目標拆成幾個小階段，一步一步確認進度，會比想一次到位的做法更穩妥。',
+        '具體來說，可以先做一個小規模的嘗試或提案，看看市場或主管的反應，再決定要不要全力投入。',
+        '建議這陣子多留一點時間覆核細節，避免因為求快而漏掉重要的環節。'
+      ]
+    },
+    general: {
+      positive: [
+        '具體來說，可以放心依照原本的計畫往前推進，遇到選擇時，選那個讓你感覺比較輕鬆自在的方向。',
+        '建議趁著這股順風，把拖延已久的事情往前推一步，現在的時機正好。',
+        '具體來說，可以主動去嘗試一件你一直猶豫的小事，這陣子的能量很適合放手去做。',
+        '建議把握這股正向的氣氛，去做一件能讓自己更靠近目標的行動，哪怕只是一小步。'
+      ],
+      negative: [
+        '具體來說，建議先把最緊急、最讓你困擾的一件事挑出來優先處理，其他的可以先緩一緩。',
+        '建議找一天完全屬於自己的時間，把心裡的煩躁沉澱一下，再決定下一步怎麼走。',
+        '具體來說，可以先把要做的決定寫下優缺點，別急著在心煩意亂的時候拍板定案。',
+        '建議這陣子放慢生活步調，把精力留給真正重要的事，其他的可以先暫時放一邊。'
+      ],
+      mixed: [
+        '具體來說，可以先觀察一週左右的狀況再做決定，別急著在資訊不完整的時候下定論。',
+        '建議把心裡的疑問一條一條寫下來，會比一次想通全部更容易上手。',
+        '具體來說，可以找一個信任的人聊聊，有時候把想法說出口，答案就會自然浮現。',
+        '建議先從一個比較小、比較容易掌控的部分著手，累積一點信心之後再處理更困難的部分。'
+      ]
+    }
+  };
+
+  // 逐張詳解：先給普遍意義，再給針對問題（感情／工作財務／一般）的專屬解讀，至少100字
+  function buildCardDetailList(template, cards, typeKey, question){
+    const domain = domainForType[typeKey];
+    const wrap = document.createElement('div');
+    wrap.className = 'card-detail-list';
+    cards.forEach(function(card, idx){
+      const item = document.createElement('div');
+      item.className = 'card-detail-item';
+      const generalMeaning = card.reversed ? card.rev : card.up;
+      const domainText = domainAnswer(card, domain, question);
+      item.innerHTML =
+        '<div class="card-detail-header">' + posNameHl(template.positions[idx]) + '　' + cardNameHl(card) + '（' + orientTag(card) + '）</div>' +
+        '<p><span class="card-detail-label">普遍意義：</span>' + generalMeaning + '。</p>' +
+        '<p><span class="card-detail-label">針對你的問題：</span>' + domainText + '</p>';
+      wrap.appendChild(item);
+    });
+    return wrap;
+  }
+
+  /* ---------- 狀態 ---------- */
+  const MAX_QUESTIONS = 5;
+  const FAN_POOL_SIZE = 78; // 整副牌都攤開讓你選
+  const FAN_ROW_COUNT = 3;
+  const FAN_PER_ROW = FAN_POOL_SIZE / FAN_ROW_COUNT; // 每排 26 張
+  const STORAGE_KEY = 'tarotDailyUsageV1';
+  let sessionCount = 0;
+  let busy = false;
+
+  /* ---------- 每日次數持久化（用 localStorage 記錄日期＋已用次數，重整頁面或關掉分頁再回來也不會重置） ---------- */
+  function todayKey(){
+    const d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+  }
+  function loadDailyCount(){
+    try{
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if(!raw) return 0;
+      const data = JSON.parse(raw);
+      if(data && data.date === todayKey() && typeof data.count === 'number'){
+        return data.count;
+      }
+      return 0;
+    }catch(e){
+      return 0;
+    }
+  }
+  function saveDailyCount(count){
+    try{
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: todayKey(), count: count }));
+    }catch(e){
+      // 存不了（例如隱私模式）就靜靜略過，退回成單次分頁計次
+    }
+  }
+  function clearDailyCount(){
+    try{ window.localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  }
+
+  /* ---------- DOM ---------- */
+  const questionInput = document.getElementById('question-input');
+  const errorMsg = document.getElementById('error-msg');
+  const charCount = document.getElementById('char-count');
+  const drawBtn = document.getElementById('draw-btn');
+  const readingLog = document.getElementById('reading-log');
+  const counterDots = document.getElementById('counter-dots');
+  const counterText = document.getElementById('counter-text');
+  const lockMessage = document.getElementById('lock-message');
+  const resetRow = document.getElementById('reset-row');
+  const resetBtn = document.getElementById('reset-session-btn');
+  const faqChips = document.querySelectorAll('.faq-chip');
+
+  function renderDots(){
+    counterDots.innerHTML = '';
+    for(let i=0;i<MAX_QUESTIONS;i++){
+      const d = document.createElement('span');
+      d.className = 'dot' + (i < sessionCount ? ' used' : '');
+      counterDots.appendChild(d);
+    }
+  }
+  function updateCounterUI(){
+    renderDots();
+    counterText.textContent = '今日占卜次數：' + sessionCount + ' / ' + MAX_QUESTIONS;
+  }
+
+  /* ---------- 選牌動畫（憑直覺點選卡牌，含重新洗牌的重置動畫） ---------- */
+  function renderPickingUI(replyThread, question, result, template){
+    const neededCount = template.positions.length;
+    const pool = shuffledDeck().slice(0, Math.max(FAN_POOL_SIZE, neededCount));
+    const selected = [];
+    let processingClick = false;
+
+    const instr = document.createElement('div');
+    instr.className = 'pick-instructions';
+    instr.innerHTML =
+      '<div class="badge">'+template.name+'</div>'+
+      '<h2>憑直覺點選 '+neededCount+' 張牌</h2>'+
+      '<p>'+result.reason+'</p>';
+    replyThread.appendChild(instr);
+
+    const progress = document.createElement('div');
+    progress.className = 'pick-progress';
+    function updateProgress(){
+      progress.textContent = '已選 ' + selected.length + ' / ' + neededCount + ' 張，點下面的牌吧～';
+    }
+    updateProgress();
+    replyThread.appendChild(progress);
+
+    const slotsWrap = document.createElement('div');
+    slotsWrap.className = 'pick-slots';
+    const slotEls = template.positions.map(function(posLabel){
+      const s = document.createElement('div');
+      s.className = 'pick-slot';
+      s.textContent = posLabel;
+      slotsWrap.appendChild(s);
+      return s;
+    });
+    replyThread.appendChild(slotsWrap);
+
+    const fanScroll = document.createElement('div');
+    fanScroll.className = 'fan-scroll';
+    const fanRows = document.createElement('div');
+    fanRows.className = 'fan-rows';
+    const rowTracks = [];
+    for(let r=0;r<FAN_ROW_COUNT;r++){
+      const rowEl = document.createElement('div');
+      rowEl.className = 'fan-track';
+      fanRows.appendChild(rowEl);
+      rowTracks.push(rowEl);
+    }
+    fanScroll.appendChild(fanRows);
+    replyThread.appendChild(fanScroll);
+
+    const reshuffleRow = document.createElement('div');
+    reshuffleRow.className = 'reshuffle-row';
+    const reshuffleBtn = document.createElement('button');
+    reshuffleBtn.type = 'button';
+    reshuffleBtn.className = 'tiny-ghost';
+    reshuffleBtn.textContent = '🔀 這排牌看不順眼？重新洗牌';
+    reshuffleRow.appendChild(reshuffleBtn);
+    replyThread.appendChild(reshuffleRow);
+
+    function buildFan(){
+      rowTracks.forEach(function(rowEl){ rowEl.innerHTML = ''; });
+      for(let r=0;r<FAN_ROW_COUNT;r++){
+        const rowCards = pool.slice(r*FAN_PER_ROW, r*FAN_PER_ROW + FAN_PER_ROW);
+        const rowEl = rowTracks[r];
+        const mid = (rowCards.length - 1) / 2;
+        rowCards.forEach(function(card, i){
+          const el = document.createElement('div');
+          el.className = 'fan-card dealing';
+          el.textContent = '🔮';
+          const angle = (i - mid) * 1.3;
+          const lift = Math.abs(i - mid) * 0.6;
+          const finalTransform = 'rotate('+angle+'deg) translateY('+lift+'px)';
+          el.style.transform = finalTransform + ' translateY(36px) scale(0.5)';
+          el.style.opacity = '0';
+          rowEl.appendChild(el);
+          window.setTimeout(function(){
+            el.style.transform = finalTransform;
+            el.style.opacity = '1';
+          }, 6 * (r * FAN_PER_ROW + i));
+
+          el.addEventListener('click', function(){
+            if(processingClick || selected.length >= neededCount) return;
+            processingClick = true;
+            el.classList.add('chosen');
+            selected.push(card);
+            const slot = slotEls[selected.length - 1];
+            slot.classList.add('filled');
+            slot.textContent = '✓';
+            updateProgress();
+            window.setTimeout(function(){ processingClick = false; }, 160);
+            if(selected.length >= neededCount){
+              progress.textContent = '選好了！翻牌中...🔮';
+              fanScroll.style.transition = 'opacity .35s ease';
+              fanScroll.style.opacity = '0';
+              reshuffleRow.style.transition = 'opacity .35s ease';
+              reshuffleRow.style.opacity = '0';
+              setTimeout(function(){
+                fanScroll.remove();
+                reshuffleRow.remove();
+                instr.remove();
+                progress.remove();
+                slotsWrap.remove();
+                finalizeReveal(replyThread, question, result, template, selected);
+              }, 500);
+            }
+          });
+        });
+      }
+    }
+    buildFan();
+
+    reshuffleBtn.addEventListener('click', function(){
+      if(selected.length > 0) return;
+      const existingCards = [];
+      rowTracks.forEach(function(rowEl){
+        Array.prototype.slice.call(rowEl.children).forEach(function(el){ existingCards.push(el); });
+      });
+      existingCards.forEach(function(el, idx){
+        window.setTimeout(function(){
+          el.style.transition = 'transform .4s ease, opacity .4s ease';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(60px) scale(0.4) rotate(0deg)';
+        }, idx * 2);
+      });
+      window.setTimeout(function(){
+        const freshPool = shuffledDeck().slice(0, FAN_POOL_SIZE);
+        pool.length = 0;
+        freshPool.forEach(function(c){ pool.push(c); });
+        buildFan();
+      }, 2 * existingCards.length + 380);
+    });
+  }
+
+  /* ---------- 攤牌結果區：卡牌先「攤開發牌」進場，再逐張翻牌 ---------- */
+  function buildCardsGrid(template, cards){
+    const grid = document.createElement('div');
+    grid.className = 'cards-grid count-' + cards.length;
+    cards.forEach(function(card, idx){
+      const slot = document.createElement('div');
+      slot.className = 'tarot-slot';
+      const indexLabel = document.createElement('div');
+      indexLabel.className = 'slot-index';
+      indexLabel.textContent = (idx+1) + '. ' + template.positions[idx];
+      slot.appendChild(indexLabel);
+
+      const cardEl = document.createElement('div');
+      cardEl.className = 'tarot-card';
+
+      const back = document.createElement('div');
+      back.className = 'card-face card-back';
+      back.innerHTML = '<span class="back-sparkle" style="top:14%;left:20%;">✨</span><span class="back-emoji">🔮</span><span class="back-sparkle" style="bottom:16%;right:18%;">💫</span>';
+
+      const front = document.createElement('div');
+      front.className = 'card-face card-front';
+      const orientationClass = card.reversed ? 'rev' : 'up';
+      const orientationLabel = card.reversed ? '逆位' : '正位';
+      const meaning = card.reversed ? card.rev : card.up;
+
+      const imgWrap = document.createElement('div');
+      imgWrap.className = 'card-img-wrap';
+      const img = document.createElement('img');
+      img.className = 'card-img' + (card.reversed ? ' reversed' : '');
+      img.src = imgUrl(card.img);
+      img.alt = card.name;
+      img.loading = 'lazy';
+      img.addEventListener('load', function(){ imgWrap.classList.add('img-ready'); });
+      img.addEventListener('error', function(){
+        imgWrap.classList.add('img-ready');
+        img.remove();
+        const fallback = document.createElement('div');
+        fallback.className = 'card-img-fallback';
+        fallback.innerHTML = '<span class="fb-emoji">🔮</span><span>' + card.name + '</span>';
+        imgWrap.appendChild(fallback);
+      });
+      imgWrap.appendChild(img);
+
+      const frontBody = document.createElement('div');
+      frontBody.className = 'card-front-body';
+      frontBody.innerHTML =
+          '<div class="card-name">'+card.name+'</div>'+
+          '<div class="card-tag '+orientationClass+'">'+orientationLabel+'</div>'+
+          '<div class="card-meaning">'+meaning+'</div>';
+
+      const posLabel = document.createElement('div');
+      posLabel.className = 'card-position';
+      posLabel.textContent = template.positions[idx];
+
+      front.appendChild(posLabel);
+      front.appendChild(imgWrap);
+      front.appendChild(frontBody);
+
+      cardEl.appendChild(back);
+      cardEl.appendChild(front);
+      slot.appendChild(cardEl);
+      grid.appendChild(slot);
+
+      cardEl.style.opacity = '0';
+      cardEl.style.transform = 'translateY(46px) scale(0.65) rotate(' + ((idx%2?1:-1)*7) + 'deg)';
+      cardEl.style.transition = 'transform .5s cubic-bezier(.2,.8,.2,1), opacity .5s ease';
+      window.setTimeout(function(){
+        cardEl.style.opacity = '1';
+        cardEl.style.transform = 'translateY(0) scale(1) rotate(0deg)';
+      }, 90 + idx*160);
+      window.setTimeout(function(){
+        cardEl.style.transform = '';
+        cardEl.style.transition = '';
+        cardEl.style.opacity = '';
+        requestAnimationFrame(function(){ cardEl.classList.add('flipped'); });
+      }, 90 + idx*160 + 560);
+    });
+    return grid;
+  }
+
+  function buildCatMemeBox(tone){
+    const meme = pickRandom(catMemeSets[tone]);
+    const box = document.createElement('div');
+    box.className = 'cat-meme-box';
+    const inner = document.createElement('div');
+    inner.className = 'cat-meme-inner';
+    const img = document.createElement('img');
+    img.className = 'cat-meme-img';
+    img.src = imgUrl(meme.file);
+    img.alt = 'cat meme';
+    img.loading = 'lazy';
+    img.addEventListener('error', function(){ box.remove(); });
+    const caption = document.createElement('div');
+    caption.className = 'cat-meme-caption';
+    caption.textContent = meme.caption;
+    inner.appendChild(img);
+    inner.appendChild(caption);
+    box.appendChild(inner);
+    return box;
+  }
+
+  function spawnSparkles(container){
+    const emojis = ['✨','💖','⭐','💫'];
+    for(let i=0;i<5;i++){
+      const s = document.createElement('span');
+      s.className = 'sparkle-pop';
+      s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      s.style.left = (10 + Math.random()*80) + '%';
+      s.style.top = '0px';
+      container.style.position = 'relative';
+      container.appendChild(s);
+      setTimeout(function(){ s.remove(); }, 750);
+    }
+  }
+
+  function finalizeReveal(replyThread, question, result, template, cards){
+    const meta = document.createElement('div');
+    meta.className = 'spread-meta';
+    meta.innerHTML =
+      '<div class="badge">'+template.name+'</div>'+
+      '<h2>你選出的 '+cards.length+' 張牌</h2>'+
+      '<p>'+result.reason+'</p>';
+    replyThread.appendChild(meta);
+
+    const grid = buildCardsGrid(template, cards);
+    replyThread.appendChild(grid);
+
+    const detailList = buildCardDetailList(template, cards, result.type, question);
+    replyThread.appendChild(detailList);
+
+    const advice = document.createElement('div');
+    advice.className = 'advice-box';
+    advice.innerHTML = '<h3>💌 整體解讀</h3>'+composeAdviceHTML(result.type, template, cards, question);
+    replyThread.appendChild(advice);
+
+    const tone = toneFromCards(cards);
+    replyThread.appendChild(buildCatMemeBox(tone));
+
+    const actions = document.createElement('div');
+    actions.className = 'post-actions';
+    const likeCount = 3 + Math.floor(Math.random()*20);
+    actions.innerHTML =
+      '<button class="action-btn like-btn" data-count="'+likeCount+'"><span class="icon">🤍</span><span class="like-count">'+likeCount+'</span></button>'+
+      '<button class="action-btn"><span class="icon">💬</span>回覆</button>'+
+      '<button class="action-btn"><span class="icon">🔁</span>分享</button>';
+    replyThread.appendChild(actions);
+
+    const likeBtn = actions.querySelector('.like-btn');
+    likeBtn.addEventListener('click', function(){
+      const liked = likeBtn.classList.toggle('liked');
+      const base = parseInt(likeBtn.getAttribute('data-count'), 10);
+      const countSpan = likeBtn.querySelector('.like-count');
+      const icon = likeBtn.querySelector('.icon');
+      if(liked){
+        icon.textContent = '❤️';
+        countSpan.textContent = base + 1;
+        spawnSparkles(likeBtn);
+      } else {
+        icon.textContent = '🤍';
+        countSpan.textContent = base;
+      }
+    });
+
+    if(sessionCount >= MAX_QUESTIONS){
+      lockSession();
+    } else {
+      busy = false;
+      drawBtn.disabled = false;
+      questionInput.disabled = false;
+      questionInput.placeholder = '還想接著問嗎？丟給我～';
+      questionInput.focus();
+    }
+  }
+
+  function renderEntry(entry, question, result, template){
+    entry.innerHTML = '';
+
+    const userHead = document.createElement('div');
+    userHead.className = 'post-head';
+    userHead.innerHTML = '<div class="avatar you">🫧</div><div><span class="handle">你</span><div class="post-meta-text">剛剛</div></div>';
+    entry.appendChild(userHead);
+
+    const qEl = document.createElement('div');
+    qEl.className = 'user-question-bubble';
+    qEl.textContent = '「' + question + '」';
+    entry.appendChild(qEl);
+
+    const replyThread = document.createElement('div');
+    replyThread.className = 'reply-thread';
+
+    const replyHead = document.createElement('div');
+    replyHead.className = 'post-head';
+    replyHead.innerHTML = '<div class="avatar oracle">🔮</div><div><span class="handle">塔羅精靈</span><span class="oracle-tag">✨在線✨</span><div class="post-meta-text">剛剛回覆</div></div>';
+    replyThread.appendChild(replyHead);
+
+    entry.appendChild(replyThread);
+
+    renderPickingUI(replyThread, question, result, template);
+  }
+
+  function submitQuestion(){
+    if(busy || sessionCount >= MAX_QUESTIONS) return;
+    const q = questionInput.value.trim();
+    if(!q){
+      errorMsg.classList.remove('hidden');
+      questionInput.focus();
+      return;
+    }
+    errorMsg.classList.add('hidden');
+
+    busy = true;
+    drawBtn.disabled = true;
+    questionInput.disabled = true;
+
+    sessionCount++;
+    saveDailyCount(sessionCount);
+    updateCounterUI();
+
+    const entry = document.createElement('div');
+    entry.className = 'panel log-entry';
+    entry.innerHTML =
+      '<div class="post-head"><div class="avatar you">🫧</div><div><span class="handle">你</span><div class="post-meta-text">剛剛</div></div></div>'+
+      '<div class="user-question-bubble">「'+escapeHtml(q)+'」</div>'+
+      '<div class="shuffle-box"><div class="shuffle-deck">🔮</div><div class="shuffle-text">洗牌中...塔羅小精靈準備上工 🃏💫</div></div>';
+    readingLog.appendChild(entry);
+    entry.scrollIntoView({behavior:'smooth', block:'start'});
+
+    questionInput.value = '';
+    charCount.textContent = '';
+
+    setTimeout(function(){
+      const result = classify(q);
+      const template = spreadTemplates[result.type];
+      renderEntry(entry, q, result, template);
+    }, 900);
+  }
+
+  function lockSession(){
+    busy = true;
+    drawBtn.disabled = true;
+    questionInput.disabled = true;
+    lockMessage.classList.remove('hidden');
+    resetRow.classList.remove('hidden');
+  }
+
+  function resetSession(){
+    sessionCount = 0;
+    clearDailyCount();
+    busy = false;
+    readingLog.innerHTML = '';
+    questionInput.value = '';
+    questionInput.disabled = false;
+    questionInput.placeholder = '說吧，你想問什麼？我在聽 👀 例如：我跟他還有機會嗎？';
+    drawBtn.disabled = false;
+    charCount.textContent = '';
+    errorMsg.classList.add('hidden');
+    lockMessage.classList.add('hidden');
+    resetRow.classList.add('hidden');
+    updateCounterUI();
+    questionInput.focus();
+  }
+
+  questionInput.addEventListener('input', function(){
+    charCount.textContent = questionInput.value.trim().length + ' 字';
+    if(questionInput.value.trim()) errorMsg.classList.add('hidden');
+  });
+  drawBtn.addEventListener('click', submitQuestion);
+  resetBtn.addEventListener('click', resetSession);
+  faqChips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      if(busy || sessionCount >= MAX_QUESTIONS) return;
+      questionInput.value = chip.getAttribute('data-question');
+      charCount.textContent = questionInput.value.trim().length + ' 字';
+      submitQuestion();
+    });
+  });
+
+  sessionCount = loadDailyCount();
+  updateCounterUI();
+  if(sessionCount >= MAX_QUESTIONS){
+    lockSession();
+  }
+})();
+</script>
+</body>
+</html>
